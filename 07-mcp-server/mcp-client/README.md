@@ -1,12 +1,12 @@
 # Model Context Protocol: one small experiment
 
-Model Context Protocol (MCP) lets an application discover and call tools in a separate program. Here, an agent asks a local resume server for Alex's fictional skills, such as C# and PostgreSQL. The server reads JSON and can save an approved Markdown resume. **Program.cs** shows discovery, direct invocation, the agent conversation, acceptance checks, and confirmation in order. **McpConnection.cs** starts the independently compiled server. **ResumeAssistant.cs** declares the agent and its native tool loop. **InputsValidator.cs** and **SkillAnswerValidator.cs** check the inputs and result. **ResumeSaver.cs** requires confirmation, and **OutputPrinter.cs** explains and prints each stage.
+Model Context Protocol (MCP) lets an application discover and call tools in a separate program. The `mcp-client` console application is the MCP host: it contains both the AI conversation logic and an `McpClient` component that communicates with the server. Here, an agent asks a local resume server for Alex's fictional skills, such as C# and PostgreSQL. The server reads JSON and can save an approved Markdown resume. **Program.cs** shows discovery, direct invocation, the agent conversation, acceptance checks, and confirmation in order. **McpConnection.cs** starts the independently compiled server. **ResumeAssistant.cs** declares the agent and its native tool loop. **InputsValidator.cs** and **SkillAnswerValidator.cs** check the inputs and result. **ResumeSaver.cs** requires confirmation, and **OutputPrinter.cs** explains and prints each stage.
 
 | Path | Concept |
 | --- | --- |
 | In-process function, as in project 04 | Agent Framework calls a C# method inside the client application. |
-| Direct MCP call | The client sends a tool request to a separate server without involving a model. |
-| Agent-selected MCP call | The model selects a discovered tool, Agent Framework invokes it over MCP, and the model reads its result. |
+| Direct MCP call | The host invokes its MCP client, which requests a tool from the separate server without involving a model. |
+| Agent-selected MCP call | The model requests a discovered tool, the host checks and invokes it through its MCP client, and the model receives the result. |
 | Confirmed MCP save | The client previews exact source-based Markdown and starts a writable server only after the user types `SAVE`. |
 
 The direct and agent paths use the same `list_skills` tool and the same selected profile. The agent receives the question and profile ID, not the direct skills result. Its instruction requires one tool call and an answer containing all returned skills in source order with `[list_skills]`. The experiment explores how a tool crosses a process boundary. It does not compare different prompts or models. Each agent run starts an independent conversation.
@@ -17,16 +17,18 @@ Follow the arrows from top to bottom. Program.cs has discovery, conversation and
 
 ```mermaid
 flowchart TD
-    A["McpConnection.cs<br/>Start the built server with writes disabled"] --> B["MCP tools/list<br/>Discover three tool names and JSON schemas"]
+    A["McpConnection.cs<br/>Start the built server with writes disabled"] --> B["Host's McpClient sends tools/list<br/>Discover three tool names and JSON schemas"]
     B --> C["Direct get_profile<br/>Read the selected fictional profile without a model"]
     C --> D["ResumePreparer.cs<br/>Check the profile and prepare source-based Markdown"]
     D --> S["Direct list_skills<br/>Read the same profile's skills without a model"]
     S --> T{"InputsValidator.cs<br/>Valid question, tool set, and matching source skills?"}
     T -->|Yes| E["SettingsReader.cs + OutputPrinter.cs<br/>Read shared settings and explain two model calls"]
-    E --> F["ResumeAssistant.cs<br/>RunAsync: first model call selects list_skills"]
-    F --> G{"Client invocation policy<br/>One call with the original profile ID?"}
-    G -->|Yes| H["MCP server ResumeTools.cs<br/>Return the selected profile's skills"]
-    H --> I["Agent Framework<br/>Second model call reads the tool result"]
+    E --> F["ResumeAssistant.cs in the host<br/>First model call requests list_skills"]
+    F --> G{"Host invocation policy<br/>One call with the original profile ID?"}
+    G -->|Yes| MC["Host's McpClient<br/>Send JSON-RPC 2.0 tools/call for list_skills"]
+    MC --> H["MCP server ResumeTools.cs<br/>Execute list_skills and return the stored skills"]
+    H --> MR["Host's McpClient<br/>Return the tool result to the host"]
+    MR --> I["Agent Framework in the host<br/>Second model call receives the tool result"]
     I --> J{"Native response checks + SkillAnswerValidator.cs<br/>Complete answer, real tool execution, exact source skills?"}
     J -->|Yes| K["OutputPrinter.cs<br/>Print accepted answer, citation, counts, and usage"]
     K --> L["ResumeSaver.cs + OutputPrinter.cs<br/>Preview the exact Markdown and destination"]
@@ -48,13 +50,15 @@ flowchart TD
     I -->|API error| X
 ```
 
-The server's Program.cs loads `SampleData/profiles.json` and calls ProfileValidator.cs before serving requests. It registers the official SDK with `AddMcpServer().WithStdioServerTransport().WithToolsFromAssembly()`. ResumeTools.cs marks `get_profile`, `list_skills`, and `save_resume` with the SDK's tool attributes. The first two select only known fictional profiles. STDIO means the server receives protocol messages on standard input and replies on standard output. All host logs and server presentation go to standard error so ordinary text cannot corrupt the protocol stream.
+The host owns the model calls, conversation flow, and decision to execute a requested tool. The model returns a tool name and arguments through the model API; it does not communicate directly with the MCP server in this example. The host's internal MCP client sends `tools/list` and `tools/call` as JSON-RPC 2.0 protocol messages. These are standard MCP methods. `get_profile`, `list_skills`, and `save_resume` are custom tool names supplied to `tools/call`.
+
+The server's Program.cs loads `SampleData/profiles.json` and calls ProfileValidator.cs before serving requests. It registers the official SDK with `AddMcpServer().WithStdioServerTransport().WithToolsFromAssembly()`. ResumeTools.cs marks the three tools with the SDK's tool attributes. The first two select only known fictional profiles. STDIO means the server receives protocol messages on standard input and replies on standard output. All .NET host logs and server presentation go to standard error so ordinary text cannot corrupt the protocol stream.
 
 McpConnection.cs launches `dotnet` with an absolute path to the built `Server/mcp-server.dll`. It never runs a build inside the protocol stream. The client build copies the server's executable, runtime files, dependencies, and sample JSON into this folder. The two projects compile independently; the client does not call server classes in process. McpClient.CreateAsync starts and negotiates the connection. ListToolsAsync returns McpClientTool objects, which already implement Microsoft's AIFunction. ResumeAssistant.cs supplies those discovered tools directly, retaining their names and schemas.
 
-ResumePreparer.cs checks the returned profile and builds Markdown by copying its facts. InputsValidator.cs checks the question, the exact three tool names, and agreement between the two direct source results before any model request. ResumeAssistant.cs creates ChatOptions and ChatClientAgent and calls RunAsync directly. A native FunctionInvokingChatClient invokes the MCP functions. Its per-run FunctionInvoker permits only `list_skills` with the original profile ID and rejects a second execution, including two requests in one model response. All three tools remain visible so the learner can distinguish discovery from authorization. No model argument can authorize `save_resume`.
+ResumePreparer.cs checks the returned profile and builds Markdown by copying its facts. InputsValidator.cs checks the question, the exact three tool names, and agreement between the two direct source results before any model request. ResumeAssistant.cs creates ChatOptions and ChatClientAgent and calls RunAsync directly. A native FunctionInvokingChatClient handles model-requested tool invocation inside the host. Its per-run FunctionInvoker permits only `list_skills` with the original profile ID and rejects a second execution, including two requests in one model response. An accepted McpClientTool invokes the existing MCP client connection, which sends `tools/call` to the server. All three tools remain visible so the learner can distinguish discovery from authorization. No model argument can authorize `save_resume`.
 
-The framework permits one tool round trip: a model call selects the tool and a second reads its result. A single linked CancellationTokenSource covers both turns, MCP execution, HTTP retries, and waits. The request rejects truncated or empty final text. SkillAnswerParser.cs selects the final assistant message rather than an earlier preamble. SkillAnswerValidator.cs checks two completed model calls, one successful matched tool result, and the exact source skills and citation. A plausible answer without tool execution fails. Local rejection never triggers a repair request.
+This experiment permits one agent-selected tool round trip: a model call requests the tool and a second receives its result. Two model calls and one MCP tool execution describe this successful agent stage, not a requirement of MCP. Discovery, direct preparation calls, and the optional save are counted separately. A single linked CancellationTokenSource covers both turns, MCP execution, HTTP retries, and waits. The request rejects truncated or empty final text. SkillAnswerParser.cs selects the final assistant message rather than an earlier preamble. SkillAnswerValidator.cs checks two completed model calls, one successful matched tool result, and the exact source skills and citation. A plausible answer without tool execution fails. Local rejection never triggers a repair request.
 
 After acceptance, every run offers a save. OutputPrinter.cs shows the actual Markdown and destination. ResumeSaver.cs reads the console response; only exact uppercase `SAVE` starts another server with `RESUME_MCP_ALLOW_WRITE=true` and an absolute `RESUME_MCP_VERSIONS_DIRECTORY`. Any other response, including end of input, skips saving. The agent's original server remains read-only. The save is a direct MCP invocation and makes no further model calls. The server checks permission independently even when a caller bypasses the client. These process variables configure the local file scope; they are not another credentials file.
 
@@ -201,4 +205,4 @@ dotnet test 07-mcp-server/mcp-client.tests/mcp-client.tests.csproj --filter "Cat
 
 It uses the shared selected provider and model, makes **two real model calls** on success, and never saves a resume. It normally uses two HTTP requests and permits at most six HTTP attempts. Missing settings, provider errors, skipped tool use, and invalid output fail the test. Running the client test project without a category filter also includes this live case. A full solution test run includes all earlier projects' live cases; use `dotnet test AIEngineeringTraining.slnx --filter "Category!=Integration"` for repository-wide local checks.
 
-References: [official MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), [Microsoft Agent Framework with MCP tools](https://learn.microsoft.com/en-us/agent-framework/agents/tools/local-mcp-tools), [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools), and [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+References: [official MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), [Microsoft Agent Framework with MCP tools](https://learn.microsoft.com/en-us/agent-framework/agents/tools/local-mcp-tools), [MCP architecture](https://modelcontextprotocol.io/specification/2025-11-25/architecture), [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools), [MCP JSON-RPC messages](https://modelcontextprotocol.io/specification/2025-11-25/basic), and [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).

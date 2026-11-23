@@ -1,6 +1,6 @@
 # MCP Server: one small experiment
 
-An MCP server exposes tools that another application can discover and call through a common protocol. This process owns two fictional resume profiles and one optional output directory. **Program.cs** loads and validates the sources, registers the official MCP SDK, and starts its STDIO transport. **ResumeTools.cs** exposes three tools, **ResumeWriter.cs** checks write permission and file restrictions, and **OutputPrinter.cs** sends its short status message to standard error. Run the complete lesson through the [client](../mcp-client/README.md).
+An MCP server exposes tools that another application's MCP client can discover and call through a common protocol. In this lesson, the `mcp-client` application is the MCP host and contains that client component alongside its AI conversation logic. This separate server process owns two fictional resume profiles and one optional output directory. **Program.cs** loads and validates the sources, registers the official MCP SDK, and starts its STDIO transport. **ResumeTools.cs** exposes three tools, **ResumeWriter.cs** checks write permission and file restrictions, and **OutputPrinter.cs** sends its short status message to standard error. Run the complete lesson through the [client application](../mcp-client/README.md).
 
 | Tool | Concept |
 | --- | --- |
@@ -19,10 +19,10 @@ flowchart TD
     A["ProfileLoader.cs<br/>Read copied fictional JSON"] --> B{"ProfileValidator.cs<br/>Valid facts and unique IDs?"}
     B -->|Yes| C["ServerSettings.cs<br/>Read process-owned permission and directory"]
     C --> D["Program.cs<br/>Register attributed tools and start STDIO"]
-    D --> E{"MCP request"}
-    E -->|Discovery| F["SDK<br/>Return names, descriptions, and argument schemas"]
-    E -->|get_profile or list_skills| G["ResumeTools.cs<br/>Read the selected source record"]
-    E -->|save_resume| H{"ResumeWriter.cs<br/>Permission, safe version, bounded text, and new file?"}
+    D --> E{"MCP request from the host's client"}
+    E -->|tools/list| F["SDK<br/>Return names, descriptions, and argument schemas"]
+    E -->|tools/call: get_profile or list_skills| G["ResumeTools.cs<br/>Read the selected source record"]
+    E -->|tools/call: save_resume| H{"ResumeWriter.cs<br/>Permission, safe version, bounded text, and new file?"}
     H -->|Yes| I["Create Markdown under the configured versions directory"]
     H -->|No| J["Return an MCP tool error without a saved result"]
     F --> E
@@ -32,9 +32,11 @@ flowchart TD
     B -->|No| X["Print error to STDERR and exit 1"]
 ```
 
+The MCP client and server exchange JSON-RPC 2.0 messages. `tools/list` and `tools/call` are standard MCP methods; `get_profile`, `list_skills`, and `save_resume` are custom tools selected by name within a `tools/call` request. The model's tool-call request goes to the host through the model API. The host validates it and invokes its MCP client; this server receives the resulting MCP request and returns its result through that connection.
+
 The SDK derives JSON argument schemas from attributed C# methods. Process settings determine authorization; no tool argument supplies permission or a destination directory. ResumeWriter.cs allows only `v` followed by 1–20 digits, appends `.md` itself, and rejects empty or oversized content. Its limit is 16,384 encoded UTF-8 bytes. It rejects a linked versions directory and uses FileMode.CreateNew so an existing version cannot be overwritten. See the [client's execution flow](../mcp-client/README.md#execution-flow) for the console confirmation and local trust-boundary limits.
 
-STDOUT contains only MCP JSON-RPC messages. Host logging and OutputPrinter.cs use STDERR. The shared ConsoleOutput.cs helper formats ordinary lesson output on STDOUT, so the client uses it while this protocol process keeps a separate STDERR printer. There are no remote requests or model response checks in this server; those stages belong to the client.
+STDOUT contains only MCP JSON-RPC messages. The server's .NET host logging and OutputPrinter.cs use STDERR. The shared ConsoleOutput.cs helper formats ordinary lesson output on STDOUT, so the client application uses it while this protocol process keeps a separate STDERR printer. There are no remote requests or model response checks in this server; those stages belong to the MCP host application.
 
 ## Run
 
@@ -97,4 +99,4 @@ dotnet test 07-mcp-server/mcp-server.tests/mcp-server.tests.csproj
 
 The [client tests](../mcp-client/README.md#tests) additionally exercise these tools through a real official MCP client and test the separate console-confirmation gate. Only their explicitly categorized provider integration case contacts a model.
 
-References: [official MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools), and [MCP STDIO transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+References: [official MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), [MCP architecture](https://modelcontextprotocol.io/specification/2025-11-25/architecture), [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools), [MCP JSON-RPC messages](https://modelcontextprotocol.io/specification/2025-11-25/basic), and [MCP STDIO transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
