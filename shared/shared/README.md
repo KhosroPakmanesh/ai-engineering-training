@@ -8,6 +8,7 @@ This library hides the connection differences between OpenRouter and Gemini whil
 | aiClientFactory.CreateClient | Let the selected strategy create a disposable IChatClient. |
 | aiClientFactory.CreateEmbeddingGenerator | Let the selected strategy create a disposable Microsoft IEmbeddingGenerator. |
 | SettingsReader.ReadSettingsAsync and ParseSettings | Check the selected key and chat model; useEmbeddingModelBool: true selects its separate embedding model. |
+| SettingsReader.ReadComparisonSettingsAsync | Resolve the baseline and candidate models from one settings snapshot for LLM Benchmarking. |
 | ProviderSettings | Hold the selected provider's connection values without printing credentials. |
 | AiClientFactory.RequestTimeoutSeconds | Supply the common 120-second value for the SDK and each lesson's native deadline. |
 | AiClientFactory.MaxRetries | Expose the two-retry limit without exposing the internal HTTP policy. |
@@ -65,6 +66,8 @@ The internal Providers/AiRetryPolicy.cs permits two retries for HTTP 408, 429, 5
 Install the .NET 10 SDK. Create .env in this folder from [.env.example](.env.example). It is the only source settings file, and Git ignores it.
 
 Set AI_PROVIDER=openrouter with OPENROUTER_API_KEY and OPENROUTER_MODEL, or AI_PROVIDER=gemini with GEMINI_API_KEY and GEMINI_MODEL. For the embedding lesson, configure OPENROUTER_EMBEDDING_MODEL or GEMINI_EMBEDDING_MODEL in this same file. ReadSettingsAsync(folderString, useEmbeddingModelBool: true) requires the selected embedding model and key, without requiring or changing its chat model. Chat lessons continue to use their existing model keys. Only the selected provider needs valid values. An absent AI_PROVIDER defaults to OpenRouter; blank and unsupported names are rejected.
+
+For LLM Benchmarking, add the selected provider's comparison model in the same file with `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL`. Both settings records use one provider and credential. The candidate must differ from the baseline.
 
 From this folder, build the library:
 
@@ -128,7 +131,7 @@ Shared tests exercise registered provider strategies through the real SDK and fr
 | Test file | Checks |
 | --- | --- |
 | [AiClientFactoryTests.cs](../shared.tests/AiClientFactoryTests.cs) | Provider selection, rejection before HTTP, switching without option leakage, chat and embedding endpoints, schemas/tools, thought signatures, usage, native errors, cancellation, and Gemini omitted-zero handling. |
-| [SettingsReaderTests.cs](../shared.tests/SettingsReaderTests.cs) | Selected-provider metadata, unused credentials, invalid selectors, missing values, placeholders, and independent chat and embedding model settings. |
+| [SettingsReaderTests.cs](../shared.tests/SettingsReaderTests.cs) | Selected-provider metadata, unused credentials, invalid selectors, missing values, placeholders, independent chat and embedding settings, and two distinct models for a benchmark. |
 | [ProviderSettingsTests.cs](../shared.tests/ProviderSettingsTests.cs) | Descriptions omit credentials. |
 | [Providers/EmbeddingResponseOrderPolicyTests.cs](../shared.tests/Providers/EmbeddingResponseOrderPolicyTests.cs) | Input ordering, metadata preservation, and rejection of duplicate, missing, negative, and out-of-range embedding indexes. |
 | [Providers/AiRetryPolicyTests.cs](../shared.tests/Providers/AiRetryPolicyTests.cs) | Request preservation, retry limits, permanent errors, Retry-After, cancellation, and synchronous SDK calls. |

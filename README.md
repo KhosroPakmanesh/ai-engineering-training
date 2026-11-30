@@ -11,6 +11,9 @@ Small C#/.NET 10 console applications for learning how AI systems work. Change a
 - [Embeddings and semantic search](05-embeddings-semantic-search/embeddings-semantic-search/README.md): compare meaning and keyword search over twelve fictional projects.
 - [RAG and vector databases](06-rag-vector-databases/rag-vector-databases/README.md): retrieve fictional project passages with SQLite or Qdrant, then answer with checked citations.
 - [Model Context Protocol](07-mcp-server/mcp-client/README.md): discover tools in a separate local resume server, let an agent call one, and confirm a scoped Markdown save.
+- [LLM Benchmarking](08-llm-benchmarking/llm-benchmarking/README.md): compare a current and candidate model on known answers, format, evidence, errors, and latency.
+- [Text Similarity Evaluation](09-text-similarity-evaluation/text-similarity-evaluation/README.md): triage changed answers with local F1 and GLEU scores and a separate fact check.
+- [LLM-as-a-Judge](10-llm-as-a-judge/llm-as-a-judge/README.md): compare model ratings of saved answers with human ratings for groundedness and relevance.
 
 ## Prerequisites
 
@@ -37,7 +40,7 @@ For semantic search, choose an embedding model, which converts text into numbers
    | OpenRouter | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL` | `OPENROUTER_EMBEDDING_MODEL` |
    | Gemini | `GEMINI_API_KEY` | `GEMINI_MODEL` | `GEMINI_EMBEDDING_MODEL` |
 
-   Only the selected provider needs valid values. The first four projects and MCP use the chat model; semantic search uses the embedding model; RAG uses both models.
+   Only the selected provider needs valid values. The first four projects, MCP, and LLM-as-a-Judge use the chat model. LLM Benchmarking also uses a second chat model configured with `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL`. Semantic Search uses the embedding model, and RAG uses both chat and embeddings. Text Similarity Evaluation runs locally without provider settings.
 
 3. From the repository root, run the first project:
 

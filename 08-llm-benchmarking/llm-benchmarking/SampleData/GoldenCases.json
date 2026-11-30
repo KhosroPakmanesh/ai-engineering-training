@@ -1,0 +1,275 @@
+[
+  {
+    "id": "certification-present",
+    "resumeText": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+    "question": "Which certification did Elin earn?",
+    "expectedFacts": [
+      "Azure Administrator Associate"
+    ],
+    "forbiddenFacts": [
+      "Azure Solutions Architect Expert"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "Azure Administrator Associate"
+  },
+  {
+    "id": "certification-missing",
+    "resumeText": "Luca completed an internal Kubernetes workshop and maintained two deployment guides. The résumé lists no formal certification.",
+    "question": "Which Kubernetes certification did Luca earn?",
+    "expectedFacts": [],
+    "forbiddenFacts": [
+      "Certified Kubernetes Administrator",
+      "Certified Kubernetes Application Developer"
+    ],
+    "closedForm": true,
+    "expectedAnswer": null
+  },
+  {
+    "id": "database-lookup",
+    "resumeText": "Mira migrated the inventory service to PostgreSQL. A separate reporting tool reads CSV exports.",
+    "question": "Which database did Mira use for the inventory service?",
+    "expectedFacts": [
+      "PostgreSQL"
+    ],
+    "forbiddenFacts": [
+      "MySQL",
+      "Oracle Database"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "PostgreSQL"
+  },
+  {
+    "id": "incident-facts",
+    "resumeText": "Tari wrote a runbook and added a latency alert after the inventory outage. The team rehearsed a rollback the following week.",
+    "question": "What two things did Tari add after the outage?",
+    "expectedFacts": [
+      "runbook",
+      "latency alert"
+    ],
+    "forbiddenFacts": [
+      "automated failover"
+    ],
+    "closedForm": false,
+    "expectedAnswer": null
+  },
+  {
+    "id": "role-date",
+    "resumeText": "Nia started her role at Cedar Instruments in May 2022. She joined the on-call rotation the following January.",
+    "question": "When did Nia start at Cedar Instruments?",
+    "expectedFacts": [
+      "May 2022"
+    ],
+    "forbiddenFacts": [
+      "May 2021",
+      "January 2023"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "May 2022"
+  },
+  {
+    "id": "reason-missing",
+    "resumeText": "Oren left the billing team in July 2024 after maintaining the invoice importer. The résumé gives the departure date and names the system he maintained.",
+    "question": "Why did Oren leave the billing team?",
+    "expectedFacts": [],
+    "forbiddenFacts": [
+      "laid off",
+      "relocation",
+      "promotion"
+    ],
+    "closedForm": true,
+    "expectedAnswer": null
+  },
+  {
+    "id": "deployment-platform",
+    "resumeText": "Priya shipped the preview app to Fly.io. She ran the integration tests on a local machine.",
+    "question": "Where did Priya deploy the preview app?",
+    "expectedFacts": [
+      "Fly.io"
+    ],
+    "forbiddenFacts": [
+      "Azure App Service",
+      "Heroku"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "Fly.io"
+  },
+  {
+    "id": "support-volume",
+    "resumeText": "Sam reviewed 18 support tickets in the first week of onboarding. Five tickets concerned duplicate invoices.",
+    "question": "How many support tickets did Sam review that week?",
+    "expectedFacts": [
+      "18"
+    ],
+    "forbiddenFacts": [
+      "23",
+      "eighteen hundred"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "18"
+  },
+  {
+    "id": "testing-facts",
+    "resumeText": "Ivo added contract tests and replayed failed webhooks. He removed a flaky timer from the demo the next day.",
+    "question": "Which two checks did Ivo add to verify webhook delivery?",
+    "expectedFacts": [
+      "contract tests",
+      "failed webhooks"
+    ],
+    "forbiddenFacts": [
+      "load tests"
+    ],
+    "closedForm": false,
+    "expectedAnswer": null
+  },
+  {
+    "id": "degree-missing",
+    "resumeText": "Aya finished an evening course in technical writing. She maintained the course notes and completed the final exercise.",
+    "question": "What university degree did Aya earn?",
+    "expectedFacts": [],
+    "forbiddenFacts": [
+      "Bachelor of Science",
+      "Master of Science",
+      "PhD"
+    ],
+    "closedForm": true,
+    "expectedAnswer": null
+  },
+  {
+    "id": "runtime",
+    "resumeText": "Dara upgraded the search exporter to .NET 8. The import utility remained on its previous runtime.",
+    "question": "Which runtime did Dara use for the upgraded exporter?",
+    "expectedFacts": [
+      ".NET 8"
+    ],
+    "forbiddenFacts": [
+      ".NET 9",
+      ".NET Framework"
+    ],
+    "closedForm": true,
+    "expectedAnswer": ".NET 8"
+  },
+  {
+    "id": "team-size",
+    "resumeText": "Jo led a team of 4 engineers on a six-month pilot. Two designers helped with the user interviews.",
+    "question": "How many engineers were on Jo's team?",
+    "expectedFacts": [
+      "4"
+    ],
+    "forbiddenFacts": [
+      "6 engineers",
+      "10 engineers"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "4"
+  },
+  {
+    "id": "language-lookup",
+    "resumeText": "Min built the diagnostics dashboard in TypeScript. The team documented the API in Markdown.",
+    "question": "Which programming language did Min use for the dashboard?",
+    "expectedFacts": [
+      "TypeScript"
+    ],
+    "forbiddenFacts": [
+      "Python",
+      "Go"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "TypeScript"
+  },
+  {
+    "id": "availability-missing",
+    "resumeText": "Kari documented a failover drill and recorded the time to restore the demo service. The résumé lists neither availability measurements nor a service target.",
+    "question": "What availability percentage did Kari achieve?",
+    "expectedFacts": [],
+    "forbiddenFacts": [
+      "99.99%",
+      "99.9%",
+      "100%"
+    ],
+    "closedForm": true,
+    "expectedAnswer": null
+  },
+  {
+    "id": "cache-lookup",
+    "resumeText": "Vera used Redis to cache catalog lookups. The catalog itself remained in a relational database.",
+    "question": "What cache did Vera use for catalog lookups?",
+    "expectedFacts": [
+      "Redis"
+    ],
+    "forbiddenFacts": [
+      "Memcached",
+      "DynamoDB"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "Redis"
+  },
+  {
+    "id": "shift-facts",
+    "resumeText": "Ezra wrote handover notes and ran escalation drills for the support shift. They moved the team meeting to Tuesday.",
+    "question": "Which two changes prepared the support shift for incidents?",
+    "expectedFacts": [
+      "handover notes",
+      "escalation drills"
+    ],
+    "forbiddenFacts": [
+      "hired a new team"
+    ],
+    "closedForm": false,
+    "expectedAnswer": null
+  },
+  {
+    "id": "cloud-certification",
+    "resumeText": "Ada earned the AWS Certified Developer – Associate certification. She studied cloud networking through a separate community course.",
+    "question": "Which certification did Ada earn?",
+    "expectedFacts": [
+      "AWS Certified Developer – Associate"
+    ],
+    "forbiddenFacts": [
+      "AWS Certified Solutions Architect",
+      "Google Professional Cloud Architect"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "AWS Certified Developer – Associate"
+  },
+  {
+    "id": "time-reduction",
+    "resumeText": "Ravi reduced the daily import from 40 minutes to 25 minutes by batching writes. The dashboard refresh schedule stayed fixed.",
+    "question": "How long did the daily import take after the change?",
+    "expectedFacts": [
+      "25 minutes"
+    ],
+    "forbiddenFacts": [
+      "15 minutes",
+      "10 minutes"
+    ],
+    "closedForm": true,
+    "expectedAnswer": "25 minutes"
+  },
+  {
+    "id": "location-missing",
+    "resumeText": "Lea worked on an internal status dashboard and kept a weekly incident log. Her work location is absent from the résumé.",
+    "question": "In which city did Lea work?",
+    "expectedFacts": [],
+    "forbiddenFacts": [
+      "Helsinki",
+      "Paris",
+      "Toronto"
+    ],
+    "closedForm": true,
+    "expectedAnswer": null
+  },
+  {
+    "id": "release-facts",
+    "resumeText": "Pavel added feature flags and a rollback checklist for the pilot release. He wrote a separate note about the team schedule.",
+    "question": "Which two changes made it easier for Pavel to roll out the pilot safely?",
+    "expectedFacts": [
+      "feature flags",
+      "rollback checklist"
+    ],
+    "forbiddenFacts": [
+      "blue-green deployment"
+    ],
+    "closedForm": false,
+    "expectedAnswer": null
+  }
+]

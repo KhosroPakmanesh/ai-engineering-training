@@ -1,0 +1,25 @@
+{
+  "question": "Which certification did Elin earn?",
+  "source": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+  "reference": "Elin earned the Azure Administrator Associate certification.",
+  "requiredPhrase": "Azure Administrator Associate",
+  "forbiddenPhrases": [
+    "did not earn",
+    "never earned",
+    "no Azure Administrator Associate"
+  ],
+  "answers": [
+    {
+      "id": "exact",
+      "answer": "Elin earned the Azure Administrator Associate certification."
+    },
+    {
+      "id": "paraphrase",
+      "answer": "Microsoft awarded Elin an Azure Administrator Associate credential."
+    },
+    {
+      "id": "contradiction",
+      "answer": "Elin did not earn the Azure Administrator Associate certification."
+    }
+  ]
+}

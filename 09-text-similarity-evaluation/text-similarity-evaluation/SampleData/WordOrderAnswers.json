@@ -1,0 +1,19 @@
+{
+  "question": "Who trained Luca on the deployment process?",
+  "source": "Elin trained Luca on the deployment process during his first week.",
+  "reference": "Elin trained Luca.",
+  "requiredPhrase": "Elin trained Luca",
+  "forbiddenPhrases": [
+    "Luca trained Elin"
+  ],
+  "answers": [
+    {
+      "id": "original-order",
+      "answer": "Elin trained Luca."
+    },
+    {
+      "id": "reversed-order",
+      "answer": "Luca trained Elin."
+    }
+  ]
+}

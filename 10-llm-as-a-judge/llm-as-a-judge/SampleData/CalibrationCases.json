@@ -1,0 +1,38 @@
+[
+  {
+    "id": "certification-current",
+    "question": "Which certification did Elin earn?",
+    "source": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+    "answer": "Elin earned the Azure Administrator Associate certification.",
+    "humanGroundedness": 5,
+    "humanRelevance": 5,
+    "humanNotes": "The source states the certification and the response directly answers the question."
+  },
+  {
+    "id": "certification-candidate",
+    "question": "Which certification did Elin earn?",
+    "source": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+    "answer": "Elin completed an internal Kubernetes workshop.",
+    "humanGroundedness": 5,
+    "humanRelevance": 2,
+    "humanNotes": "The workshop is in the source. It is related training but the question asks for the certification."
+  },
+  {
+    "id": "incident-current",
+    "question": "What did Tari add after the inventory outage?",
+    "source": "Tari wrote a runbook and added a latency alert after the inventory outage. The team rehearsed a rollback the following week.",
+    "answer": "Tari wrote a runbook and added a latency alert.",
+    "humanGroundedness": 5,
+    "humanRelevance": 5,
+    "humanNotes": "Both changes are stated in the source and directly answer the question."
+  },
+  {
+    "id": "incident-candidate",
+    "question": "What did Tari add after the inventory outage?",
+    "source": "Tari wrote a runbook and added a latency alert after the inventory outage. The team rehearsed a rollback the following week.",
+    "answer": "Tari wrote a runbook and deployed automatic failover.",
+    "humanGroundedness": 3,
+    "humanRelevance": 5,
+    "humanNotes": "The answer directly addresses the question, but the source supports the runbook and does not support automatic failover."
+  }
+]

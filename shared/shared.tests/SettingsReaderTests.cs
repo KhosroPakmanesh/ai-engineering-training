@@ -2,6 +2,62 @@ using Xunit;
 
 public class SettingsReaderTests
 {
+    // The benchmark changes the model while keeping one provider, key, and endpoint.
+    [Theory]
+    [InlineData(
+        "openrouter",
+        "OPENROUTER")]
+    [InlineData(
+        "gemini",
+        "GEMINI")]
+    public void Comparison_models_share_selected_provider_settings(
+        string providerString,
+        string prefixString)
+    {
+        // Arrange
+        List<string> lineStrings =
+        [
+            $"AI_PROVIDER={providerString}",
+            $"{prefixString}_API_KEY=test-key",
+            $"{prefixString}_MODEL=current-model",
+            $"{prefixString}_COMPARISON_MODEL=candidate-model"
+        ];
+
+        // Act
+        (ProviderSettings baselineProviderSettings, ProviderSettings candidateProviderSettings) =
+            SettingsReader.ParseComparisonSettings(lineStrings);
+
+        // Assert
+        Assert.Equal("current-model", baselineProviderSettings.ModelString);
+        Assert.Equal(baselineProviderSettings with
+        {
+            ModelString = "candidate-model"
+        }, candidateProviderSettings);
+    }
+
+    // A bad candidate should block the benchmark while leaving regular chat runs usable.
+    [Theory]
+    [InlineData(" ")]
+    [InlineData("current-model")]
+    [InlineData("your-model-id")]
+    public void Invalid_candidate_only_blocks_the_comparison(string candidateModelString)
+    {
+        // Arrange
+        List<string> lineStrings =
+        [
+            "OPENROUTER_API_KEY=test-key",
+            "OPENROUTER_MODEL=current-model",
+            $"OPENROUTER_COMPARISON_MODEL={candidateModelString}"
+        ];
+
+        // Act
+        // Assert
+        InvalidOperationException invalidOperationException = Assert.Throws<InvalidOperationException>(() =>
+            SettingsReader.ParseComparisonSettings(lineStrings));
+        Assert.Contains("OPENROUTER_COMPARISON_MODEL", invalidOperationException.Message);
+        Assert.Equal("current-model", SettingsReader.ParseSettings(lineStrings).ModelString);
+    }
+
     // Embedding configuration must not require, replace, or change the existing chat model.
     [Theory]
     [InlineData(

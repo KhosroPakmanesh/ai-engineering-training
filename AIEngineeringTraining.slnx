@@ -4,6 +4,18 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/10-llm-as-a-judge/">
+    <Project Path="10-llm-as-a-judge/llm-as-a-judge/llm-as-a-judge.csproj" />
+    <Project Path="10-llm-as-a-judge/llm-as-a-judge.tests/llm-as-a-judge.tests.csproj" />
+  </Folder>
+  <Folder Name="/09-text-similarity-evaluation/">
+    <Project Path="09-text-similarity-evaluation/text-similarity-evaluation/text-similarity-evaluation.csproj" />
+    <Project Path="09-text-similarity-evaluation/text-similarity-evaluation.tests/text-similarity-evaluation.tests.csproj" />
+  </Folder>
+  <Folder Name="/08-llm-benchmarking/">
+    <Project Path="08-llm-benchmarking/llm-benchmarking/llm-benchmarking.csproj" />
+    <Project Path="08-llm-benchmarking/llm-benchmarking.tests/llm-benchmarking.tests.csproj" />
+  </Folder>
   <Folder Name="/07-mcp-server/">
     <Project Path="07-mcp-server/mcp-client/mcp-client.csproj" />
     <Project Path="07-mcp-server/mcp-client.tests/mcp-client.tests.csproj" />
