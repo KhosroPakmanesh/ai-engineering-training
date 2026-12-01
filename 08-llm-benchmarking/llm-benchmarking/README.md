@@ -9,7 +9,7 @@ A benchmark gives two models the same work so you can make a release decision fr
 | Local evaluation | JSON syntax, the requested object shape, known facts, and source quotes. |
 | Release decision | Case failures, response times, and request errors alongside the aggregate scores. |
 
-Both models receive the same instruction to answer from the supplied resume and return an object with `answer`, `facts`, and `quote`. For example, Luca attended a Kubernetes workshop but has no listed certification, so the expected object has a null answer and quote and an empty fact list. The model is the only setting we change. Each question starts a fresh conversation.
+Both models receive the same instruction to answer from the supplied resume and return one raw JSON object with `answer`, `facts`, and `quote`. The reply starts with `{` and ends with `}`. For example, Luca attended a Kubernetes workshop but has no listed certification, so the expected object has a null answer and quote and an empty fact list. The model is the only setting we change. Each question starts a fresh conversation.
 
 ## Execution flow
 
@@ -51,7 +51,7 @@ OutputPrinter.cs shows two summary rows and a numbered block for each model's ca
 
 | Measure | How it is calculated |
 | --- | --- |
-| JSON and shape | The share of all attempts with valid JSON and with the three required fields and types, respectively. |
+| JSON and shape | The share of all attempts with valid JSON and with the three required fields and types, respectively. The parser reads the entire reply. Markdown code fences cause a JSON failure even when the object inside them is valid. |
 | Required fact recall | Matched expected facts divided by all expected facts across the attempted cases. A failed or unscorable answer earns no facts. |
 | Forbidden claims | Validly shaped replies containing a listed false phrase divided by all validly shaped replies. |
 | Exact match | Correct closed-form answers, including expected nulls, divided by all attempted closed-form cases. |

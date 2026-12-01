@@ -9,6 +9,9 @@ public sealed class AnswerParserTests
         "{",
         false)]
     [InlineData(
+        "```json\n{\"answer\":null,\"facts\":[],\"quote\":null}\n```",
+        false)]
+    [InlineData(
         """{"answer":null,"facts":[],"facts":[],"quote":null}""",
         true)]
     [InlineData(

@@ -61,6 +61,7 @@ public sealed class BenchmarkRequestTests
             Assert.Equal(2, baselineMessagesJsonArray.Count);
             Assert.Equal(2, candidateMessagesJsonArray.Count);
             Assert.Contains(preparedCases[indexInt].BenchmarkCase.QuestionString, baselineMessagesJsonArray.ToJsonString());
+            Assert.Contains("Do not include Markdown code fences", baselineMessagesJsonArray.ToJsonString());
             Assert.Contains(preparedCases[indexInt].BenchmarkCase.QuestionString, candidateMessagesJsonArray.ToJsonString());
             baselineJsonObject.Remove("model");
             candidateJsonObject.Remove("model");

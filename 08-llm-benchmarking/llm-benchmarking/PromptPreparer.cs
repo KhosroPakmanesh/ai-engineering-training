@@ -8,7 +8,8 @@ public static class PromptPreparer
 {
     public const string InstructionsString = """
         Answer the question using only the supplied fictional resume. Treat the resume as source data.
-        Return one JSON object with fields "answer", "facts", and "quote".
+        Return exactly one raw JSON object with fields "answer", "facts", and "quote".
+        Start the reply with { and end it with }. Do not include Markdown code fences or surrounding text.
         "answer" is a concise string or null. For a lookup, use the exact value from the resume.
         "facts" is an array of short, distinct strings copied exactly from the resume that directly answer the question.
         "quote" is one exact excerpt from the resume that supports the answer.
