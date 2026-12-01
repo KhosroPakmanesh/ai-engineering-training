@@ -18,11 +18,13 @@ try
         folderString,
         "SampleData",
         "GoldenCases.json"));
+
     List<BenchmarkCase> benchmarkCases = JsonSerializer.Deserialize<List<BenchmarkCase>>(datasetJsonString)
         ?? throw new InvalidDataException("GoldenCases.json must contain a list of cases.");
     DatasetValidator.Validate(benchmarkCases);
     ArgumentOutOfRangeException.ThrowIfLessThan(caseCountInt, 1);
     ArgumentOutOfRangeException.ThrowIfGreaterThan(caseCountInt, benchmarkCases.Count);
+
     List<PreparedCase> preparedCases = PromptPreparer.Prepare(benchmarkCases.Take(caseCountInt));
     string promptsSha256String = PromptPreparer.HashPrompts(preparedCases);
     string datasetSha256String = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(datasetJsonString)));

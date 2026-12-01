@@ -11,6 +11,7 @@ public static class SettingsReader
         string[] lineStrings = await ReadLinesAsync(
             folderString,
             cancellationToken);
+
         return ParseSettings(
             lineStrings,
             useEmbeddingModelBool);
@@ -25,6 +26,7 @@ public static class SettingsReader
         string[] lineStrings = await ReadLinesAsync(
             folderString,
             cancellationToken);
+
         return ParseComparisonSettings(lineStrings);
     }
 
@@ -34,7 +36,9 @@ public static class SettingsReader
         bool useEmbeddingModelBool = false)
     {
         Dictionary<string, string> settingStringsDictionary = ReadValues(lineStrings);
+
         IAiProviderStrategy selectedIAiProviderStrategy = SelectProvider(settingStringsDictionary);
+
         return ParseProviderSettings(
             settingStringsDictionary,
             selectedIAiProviderStrategy,
@@ -46,11 +50,13 @@ public static class SettingsReader
         ParseComparisonSettings(IEnumerable<string> lineStrings)
     {
         Dictionary<string, string> settingStringsDictionary = ReadValues(lineStrings);
+
         IAiProviderStrategy selectedIAiProviderStrategy = SelectProvider(settingStringsDictionary);
         ProviderSettings baselineProviderSettings = ParseProviderSettings(
             settingStringsDictionary,
             selectedIAiProviderStrategy,
             useEmbeddingModelBool: false);
+
         string candidateKeyString = $"{selectedIAiProviderStrategy.SettingsPrefixString}_COMPARISON_MODEL";
         if (!settingStringsDictionary.TryGetValue(
             candidateKeyString,
@@ -105,6 +111,7 @@ public static class SettingsReader
     {
         string prefixString = selectedIAiProviderStrategy.SettingsPrefixString;
         string modelKeyString = useEmbeddingModelBool ? $"{prefixString}_EMBEDDING_MODEL" : $"{prefixString}_MODEL";
+
         if (!settingStringsDictionary.TryGetValue(
             $"{prefixString}_API_KEY",
             out string? keyString) || string.IsNullOrWhiteSpace(keyString) || keyString == "your-key" ||

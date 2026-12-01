@@ -20,9 +20,11 @@ public static class PromptPreparer
     public static List<PreparedCase> Prepare(IEnumerable<BenchmarkCase> benchmarkCases)
     {
         return benchmarkCases
-            .Select(benchmarkCase => new PreparedCase(
-                benchmarkCase,
-                $"RESUME\n{benchmarkCase.ResumeTextString}\n\nQUESTION\n{benchmarkCase.QuestionString}"))
+            .Select(benchmarkCase =>
+                new PreparedCase(
+                    benchmarkCase,
+                    $"RESUME\n{benchmarkCase.ResumeTextString}\n\nQUESTION\n{benchmarkCase.QuestionString}")
+                )
             .ToList();
     }
 
