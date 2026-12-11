@@ -38,6 +38,10 @@
     <Project Path="02-knowledge-and-tool-integration/03-mcp-server/mcp-server/mcp-server.csproj" />
     <Project Path="02-knowledge-and-tool-integration/03-mcp-server/mcp-server.tests/mcp-server.tests.csproj" />
   </Folder>
+  <Folder Name="/02-knowledge-and-tool-integration/04-knowledge-grounded-ai-assistant/">
+    <Project Path="02-knowledge-and-tool-integration/04-knowledge-grounded-ai-assistant/knowledge-grounded-ai-assistant/knowledge-grounded-ai-assistant.csproj" />
+    <Project Path="02-knowledge-and-tool-integration/04-knowledge-grounded-ai-assistant/knowledge-grounded-ai-assistant.tests/knowledge-grounded-ai-assistant.tests.csproj" />
+  </Folder>
   <Folder Name="/03-ai-evaluation-and-quality/01-llm-benchmarking/">
     <Project Path="03-ai-evaluation-and-quality/01-llm-benchmarking/llm-benchmarking/llm-benchmarking.csproj" />
     <Project Path="03-ai-evaluation-and-quality/01-llm-benchmarking/llm-benchmarking.tests/llm-benchmarking.tests.csproj" />

@@ -4,7 +4,7 @@ Learn AI engineering through small C#/.NET 10 experiments. Work through each mod
 
 ## Projects
 
-Focused projects isolate one concept at a time. Cumulative projects combine the concepts in a practical application. The ten focused projects and the Reliable AI Application are available. The cumulative projects for Modules 02 and 03 are planned.
+Focused projects isolate one concept at a time. Cumulative projects combine the concepts in a practical application. The ten focused projects, Reliable AI Application, and Knowledge-Grounded AI Assistant are available. The cumulative project for Module 03 is planned.
 
 | Module | Focused projects in order | Cumulative project |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ For semantic search, choose an embedding model, which converts text into numbers
    | OpenRouter | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL` | `OPENROUTER_EMBEDDING_MODEL` |
    | Gemini | `GEMINI_API_KEY` | `GEMINI_MODEL` | `GEMINI_EMBEDDING_MODEL` |
 
-   Only the selected provider needs valid values. The AI Application Fundamentals projects, the MCP client, and LLM-as-a-Judge use the chat model. LLM Benchmarking also uses a second chat model configured with `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL`. Semantic Search uses the embedding model, and RAG uses both chat and embeddings. Text Similarity Evaluation and the MCP server run locally without provider settings.
+   Only the selected provider needs valid values. The AI Application Fundamentals projects, the MCP client, and LLM-as-a-Judge use the chat model. LLM Benchmarking also uses a second chat model configured with `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL`. Semantic Search uses the embedding model. RAG and Knowledge-Grounded AI Assistant use both chat and embeddings. The assistant’s chat model needs both tool calling and JSON Schema support. Text Similarity Evaluation and the MCP server run locally without provider settings.
 
 3. From the repository root, run the first project:
 

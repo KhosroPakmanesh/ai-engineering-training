@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "documentEvidence", "profileEvidence"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["answered", "insufficient_evidence"]
+    },
+    "documentEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceId", "quote"],
+        "properties": {
+          "sourceId": { "type": "string" },
+          "quote": { "type": "string" }
+        }
+      }
+    },
+    "profileEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceId", "skills"],
+        "properties": {
+          "sourceId": { "type": "string" },
+          "skills": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

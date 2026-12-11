@@ -7,10 +7,11 @@ Connect an AI application to source documents and tools outside its own process.
 - Compare semantic ranking with keyword matching over the same documents.
 - Chunk and retrieve documents, check citations, and skip generation when evidence is insufficient.
 - Discover and call tools over Model Context Protocol (MCP), with explicit limits on tool use and file writes.
+- Choose document and tool evidence for the same answer, and check each citation before showing the result.
 
 ## Prerequisites
 
-Be familiar with prompts, context selection, and function calling from the [Fundamentals module](../01-ai-application-fundamentals/README.md). Use the .NET 10 SDK and the [shared provider settings](../shared/shared/README.md#run). The search and RAG lessons need an embedding model. RAG also needs a chat model, and the MCP client needs a chat model with tool support. SQLite is the default in RAG. Docker is optional for the Qdrant exercise.
+Be familiar with prompts, structured output, context selection, and function calling from the [Fundamentals module](../01-ai-application-fundamentals/README.md). Use the .NET 10 SDK and the [shared provider settings](../shared/shared/README.md#run). The search and RAG lessons need an embedding model. RAG also needs a chat model, and the MCP client needs a chat model with tool support. The cumulative lesson uses SQLite, an embedding model, and a chat model with tool and JSON Schema support. Docker is optional for the RAG lesson’s Qdrant exercise.
 
 ## Project sequence
 
@@ -22,4 +23,4 @@ Be familiar with prompts, context selection, and function calling from the [Fund
 
 ## Cumulative project
 
-**Planned.** Knowledge-Grounded AI Assistant will combine retrieval, answers with citations, and scoped access to MCP tools. [04. Knowledge-Grounded AI Assistant](04-knowledge-grounded-ai-assistant/README.md)
+Answer questions about a fictional developer with historical project notes and a maintained skills profile. Follow the evidence route, inspect which tool the application authorizes, and check the sources behind each accepted answer. [04. Knowledge-Grounded AI Assistant](04-knowledge-grounded-ai-assistant/README.md)
