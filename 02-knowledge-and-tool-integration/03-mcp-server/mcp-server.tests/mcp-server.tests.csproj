@@ -7,15 +7,14 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" PrivateAssets="all" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
     <ProjectReference Include="../mcp-server/mcp-server.csproj" />
   </ItemGroup>
   <Target Name="CopyMcpServer" AfterTargets="Build">
     <ItemGroup>
-      <McpServerFiles Include="../mcp-server/bin/$(Configuration)/$(TargetFramework)/**/*"
-                      Exclude="../mcp-server/bin/$(Configuration)/$(TargetFramework)/data/**/*" />
+      <McpServerFiles Include="../mcp-server/bin/$(Configuration)/$(TargetFramework)/**/*" Exclude="../mcp-server/bin/$(Configuration)/$(TargetFramework)/data/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(McpServerFiles)" DestinationFiles="@(McpServerFiles->'$(OutDir)Server/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
