@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string" },
+    "phone": { "type": ["string", "null"] },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sourceId": { "type": "string" },
+          "employer": { "type": "string" },
+          "title": { "type": "string" },
+          "startDate": { "type": ["string", "null"] },
+          "endDate": { "type": ["string", "null"] },
+          "highlight": { "type": ["string", "null"] }
+        },
+        "required": ["sourceId", "employer", "title", "startDate", "endDate", "highlight"]
+      }
+    },
+    "experienceMonths": { "type": ["integer", "null"], "minimum": 0 },
+    "requirementStatus": {
+      "type": "string",
+      "enum": ["meets_minimum", "below_minimum", "insufficient_evidence"]
+    }
+  },
+  "required": ["name", "phone", "roles", "experienceMonths", "requirementStatus"]
+}

@@ -20,6 +20,10 @@
     <Project Path="01-ai-application-fundamentals/04-function-calling/function-calling.tests/function-calling.tests.csproj" />
     <Project Path="01-ai-application-fundamentals/04-function-calling/function-calling/function-calling.csproj" />
   </Folder>
+  <Folder Name="/01-ai-application-fundamentals/05-reliable-ai-application/">
+    <Project Path="01-ai-application-fundamentals/05-reliable-ai-application/reliable-ai-application.tests/reliable-ai-application.tests.csproj" />
+    <Project Path="01-ai-application-fundamentals/05-reliable-ai-application/reliable-ai-application/reliable-ai-application.csproj" />
+  </Folder>
   <Folder Name="/02-knowledge-and-tool-integration/01-embeddings-semantic-search/">
     <Project Path="02-knowledge-and-tool-integration/01-embeddings-semantic-search/embeddings-semantic-search.tests/embeddings-semantic-search.tests.csproj" />
     <Project Path="02-knowledge-and-tool-integration/01-embeddings-semantic-search/embeddings-semantic-search/embeddings-semantic-search.csproj" />

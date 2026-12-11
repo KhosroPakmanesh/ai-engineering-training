@@ -1,0 +1,32 @@
+{
+  "name": "Nora Vale",
+  "phone": null,
+  "roles": [
+    {
+      "sourceId": "R1",
+      "employer": "Harbor Ledger",
+      "title": "Backend Developer",
+      "startDate": "2022-01-01",
+      "endDate": "2023-07-01",
+      "highlight": "Built C# services to reconcile invoices with bank deposits."
+    },
+    {
+      "sourceId": "R2",
+      "employer": "Juniper Billing",
+      "title": "Integration Developer",
+      "startDate": "2023-01-01",
+      "endDate": "2024-01-01",
+      "highlight": "Wrote C# adapters that imported payment records from partner APIs."
+    },
+    {
+      "sourceId": "R3",
+      "employer": "Cedar Transit",
+      "title": "API Developer",
+      "startDate": "2024-04-01",
+      "endDate": null,
+      "highlight": "Added C# API endpoints for registering and renewing transit passes."
+    }
+  ],
+  "experienceMonths": 36,
+  "requirementStatus": "meets_minimum"
+}

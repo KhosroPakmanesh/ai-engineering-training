@@ -4,7 +4,7 @@ Learn AI engineering through small C#/.NET 10 experiments. Work through each mod
 
 ## Projects
 
-Focused projects isolate one concept at a time. A cumulative project at the end of each module will combine the concepts in a practical application. The ten focused projects are available now. The three cumulative projects are planned.
+Focused projects isolate one concept at a time. Cumulative projects combine the concepts in a practical application. The ten focused projects and the Reliable AI Application are available. The cumulative projects for Modules 02 and 03 are planned.
 
 | Module | Focused projects in order | Cumulative project |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Project numbering starts at 01 in each module. Each module README lists the prer
 
 ## Choose a suitable model
 
-The four AI Application Fundamentals projects need a chat model. Structured Output also needs JSON Schema support, which lets you define the answer's fields and value types. Function Calling needs tool support so the model can request a C# function. Check each project's README for the temperature, output limits, and capabilities its model must support.
+The AI Application Fundamentals projects need a chat model. Structured Output needs JSON Schema support, which lets you define the answer's fields and value types. Function Calling needs tool support so the model can request a C# function. Reliable AI Application uses both capabilities across two runs of one agent. Check each project's README for its settings and required model capabilities.
 
 **OpenRouter:** Browse the [model catalog](https://openrouter.ai/models) and choose a text model. Check its [supported parameters](https://openrouter.ai/docs/guides/overview/models#supported-parameters): `temperature` and `max_tokens`, plus `structured_outputs` for structured output or `tools` and `tool_choice` for function calling. For structured output, also check `structured_outputs` in the model page's Providers section, as [support varies by endpoint](https://openrouter.ai/docs/guides/features/structured-outputs#model-support). Copy the full model ID, including its provider prefix, into `OPENROUTER_MODEL`.
 
@@ -39,7 +39,7 @@ For semantic search, choose an embedding model, which converts text into numbers
    | OpenRouter | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL` | `OPENROUTER_EMBEDDING_MODEL` |
    | Gemini | `GEMINI_API_KEY` | `GEMINI_MODEL` | `GEMINI_EMBEDDING_MODEL` |
 
-   Only the selected provider needs valid values. The four AI Application Fundamentals projects, the MCP client, and LLM-as-a-Judge use the chat model. LLM Benchmarking also uses a second chat model configured with `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL`. Semantic Search uses the embedding model, and RAG uses both chat and embeddings. Text Similarity Evaluation and the MCP server run locally without provider settings.
+   Only the selected provider needs valid values. The AI Application Fundamentals projects, the MCP client, and LLM-as-a-Judge use the chat model. LLM Benchmarking also uses a second chat model configured with `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL`. Semantic Search uses the embedding model, and RAG uses both chat and embeddings. Text Similarity Evaluation and the MCP server run locally without provider settings.
 
 3. From the repository root, run the first project:
 

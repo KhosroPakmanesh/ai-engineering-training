@@ -1,0 +1,65 @@
+{
+  "name": "Nora Vale",
+  "phone": null,
+  "roles": [
+    {
+      "id": "R1",
+      "employer": "Harbor Ledger",
+      "title": "Backend Developer",
+      "skills": ["C#", "SQL"],
+      "startDate": "2022-01-01",
+      "endDate": "2023-07-01",
+      "isCurrent": false,
+      "highlights": [
+        "Built C# services to reconcile invoices with bank deposits.",
+        "Documented the monthly handoff between support and accounting."
+      ]
+    },
+    {
+      "id": "R2",
+      "employer": "Juniper Billing",
+      "title": "Integration Developer",
+      "skills": ["C#", "REST"],
+      "startDate": "2023-01-01",
+      "endDate": "2024-01-01",
+      "isCurrent": false,
+      "highlights": [
+        "Wrote C# adapters that imported payment records from partner APIs.",
+        "Prepared checklists for testing new payment partners."
+      ]
+    },
+    {
+      "id": "R3",
+      "employer": "Cedar Transit",
+      "title": "API Developer",
+      "skills": ["C#", "ASP.NET Core"],
+      "startDate": "2024-04-01",
+      "endDate": null,
+      "isCurrent": true,
+      "highlights": [
+        "Added C# API endpoints for registering and renewing transit passes.",
+        "Helped support staff reproduce common registration errors."
+      ]
+    },
+    {
+      "id": "R4",
+      "employer": "Alder Archive",
+      "title": "Data Analyst",
+      "skills": ["SQL"],
+      "startDate": "2020-03-01",
+      "endDate": "2021-08-01",
+      "isCurrent": false,
+      "highlights": ["Used SQL to reconcile catalog records with physical inventory."]
+    },
+    {
+      "id": "R5",
+      "employer": "Birch Studio",
+      "title": "Tools Developer",
+      "skills": ["C++"],
+      "startDate": "2019-01-01",
+      "endDate": "2020-01-01",
+      "isCurrent": false,
+      "highlights": ["Maintained a C++ command-line tool that checked exported asset files."]
+    }
+  ]
+}
