@@ -68,8 +68,8 @@ dotnet_diagnostic.IDE0055.severity = suggestion
 dotnet_diagnostic.IDE0005.severity = suggestion
 
 # These existing raw literals contain CRLF. Keep their prompt and fixture values unchanged.
-[07-mcp-server/mcp-client/ResumeAssistant.cs]
+[02-knowledge-and-tool-integration/03-mcp-server/mcp-client/ResumeAssistant.cs]
 end_of_line = crlf
 
-[07-mcp-server/mcp-client.tests/ResumePreparerTests.cs]
+[02-knowledge-and-tool-integration/03-mcp-server/mcp-client.tests/ResumePreparerTests.cs]
 end_of_line = crlf

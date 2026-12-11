@@ -2,6 +2,12 @@
 
 Keep all repository rules in this file. The project creation skill is a short workflow that refers to this guide; do not copy rules into the skill or another guide.
 
+## Curriculum organization
+
+- Keep learning projects in one of the three numbered modules. Use the module READMEs to place a project in the learning sequence.
+- Number lesson folders from 01 inside each module. Keep the application and test projects as siblings inside the lesson folder. Group their solution entries under the module and lesson.
+- Use focused projects to teach one concept through a small, controlled experiment. Put a cumulative project at the end of each module to combine the concepts already introduced.
+
 ## Keep the learning goal visible
 
 - The learning projects are small C#/.NET 10 console applications; shared is their common class library. Start by reading the project's README and source files.
@@ -15,11 +21,11 @@ Keep all repository rules in this file. The project creation skill is a short wo
 
 ## Keep files, methods, and types cohesive
 
-Use the manually refactored learning applications as examples of the preferred coding style. The [structured output flow](02-structured-output/structured-output/Program.cs) shows explicit processing stages, and the [selected context scoring](03-context-engineering/context-engineering/ContextStrategies/SelectedContextStrategy.cs) shows straightforward control flow. Apply the preferences below to new code and scoped changes; preserve unrelated existing code and behavior.
+Use the manually refactored learning applications as examples of the preferred coding style. The [structured output flow](01-ai-application-fundamentals/02-structured-output/structured-output/Program.cs) shows explicit processing stages, and the [selected context scoring](01-ai-application-fundamentals/03-context-engineering/context-engineering/ContextStrategies/SelectedContextStrategy.cs) shows straightforward control flow. Apply the preferences below to new code and scoped changes; preserve unrelated existing code and behavior.
 
 - Give each file and class one clear responsibility. Prefer a focused class for a separately explainable lesson stage, such as input validation, context preparation, model requests, profile parsing, evidence validation, or normalization. Keep closely related details together within that responsibility.
 - Make Program.cs and other orchestration methods show the lesson's stages in execution order, with explicit intermediate results. Call loading, preparation, requests, validation, normalization, and presentation stages directly where they apply, rather than hiding the whole experiment behind one convenience method.
-- Give Program.cs a visible chapter structure. Use prominent comment banners for major phases, such as preparation, indexing, retrieval, and results. Add short numbered step comments within each phase, restarting at 1 for each phase. Match the layout of [the RAG experiment](06-rag-vector-databases/rag-vector-databases/Program.cs) so readers can recognize the flow before reading individual statements.
+- Give Program.cs a visible chapter structure. Use prominent comment banners for major phases, such as preparation, indexing, retrieval, and results. Add short numbered step comments within each phase, restarting at 1 for each phase. Match the layout of [the RAG experiment](02-knowledge-and-tool-integration/02-rag-vector-databases/rag-vector-databases/Program.cs) so readers can recognize the flow before reading individual statements.
 - Keep separately meaningful checks and transformations visible as distinct calls. For structured output, show schema validation, conversion into records, evidence validation, and normalization in order. Preserve every check when separating stages; callers must complete the required sequence before accepting or presenting a result.
 - Keep stage contracts predictable: request methods return raw model output, parsers produce typed records, validators check data and report failures, and normalizers return transformed records. Do not silently trim, deduplicate, or repair data inside a validator.
 - Make validation ownership explicit. Validate inputs at the appropriate boundary, then let later stages rely on those checks. Avoid repeating the same semantic validation in loaders, calculators, and request methods. Validate newly introduced untrusted data separately, such as arguments supplied by the model.
@@ -55,7 +61,7 @@ Use the manually refactored learning applications as examples of the preferred c
 
 ## Make console output part of the lesson
 
-- Create an `OutputPrinter.cs` in every learning application, using a stateless `public static class OutputPrinter`. Keep each lesson's explanations and result formatting in its own printer. Use the [semantic-search printer](05-embeddings-semantic-search/embeddings-semantic-search/OutputPrinter.cs) as an example.
+- Create an `OutputPrinter.cs` in every learning application, using a stateless `public static class OutputPrinter`. Keep each lesson's explanations and result formatting in its own printer. Use the [semantic-search printer](02-knowledge-and-tool-integration/01-embeddings-semantic-search/embeddings-semantic-search/OutputPrinter.cs) as an example.
 - Introduce the concept, source inputs, and what the learner should observe. For a comparison, explain what changes and what stays fixed. Show the provider, model, exact model-call plan, and HTTP retry limit without exposing credentials. Read retry limits from `AiClientFactory.MaxRetries` rather than copying the value.
 - Present results with clear labels and explain measurements, missing values, and check results in plain language. Finish with a short takeaway, the checks' practical limits, and a concrete input the learner can change. Keep statements accurate when a check fails or a provider omits usage; do not invent measurements, declare relevance, or imply that every result passed.
 - Present results in structured inspection blocks. Give each question or result a clear heading, number candidates and answers from 1, and restart candidate numbering within each question. Use consistent repeated field labels, such as SOURCE, COSINE, CONTEXT, QUESTION, and STATUS where they fit the lesson. Show accepted citations in a separate list so readers can match each reference to its source passage.
@@ -77,7 +83,7 @@ Example request: `$create-learning-project Implement a small project demonstrati
 
 ## Put reusable plumbing in shared/
 
-- shared/ is at the repository root, beside the numbered project folders.
+- shared/ is at the repository root, beside the numbered module folders.
 - Follow the same layout as the learning projects: shared/shared/ contains the class library and shared/shared.tests/ contains its xUnit tests.
 - Read shared/shared/SettingsReader.cs and shared/shared/AiClientFactory.cs before changing configuration or provider selection. Read the corresponding strategy and common transport code in shared/shared/Providers/ before changing provider options, metadata handling, or HTTP retries. Read the lesson's own request method before changing its native deadline or response checks.
 - Reuse internal provider utilities when several providers need the same connection or wire-format behavior. Small native cancellation and response checks may be explicit in each lesson; do not hide them behind another framework facade.
@@ -97,13 +103,13 @@ Example request: `$create-learning-project Implement a small project demonstrati
 
 Use existing pinned package versions when suitable. Check official documentation and installed APIs when a required SDK operation is uncertain.
 
-1. Create a folder that matches the project concept, with one console application and, when requested, one xUnit test project. Match the application name to its project folder and name the test assembly `<application-name>.tests`. Use net10.0, nullable reference types, and pinned package versions.
+1. Create a lesson folder inside its module that matches the project concept, with one console application and, when requested, one xUnit test project. Match the application name to its project folder and name the test assembly `<application-name>.tests`. Use net10.0, nullable reference types, and pinned package versions.
 2. Add the application and any requested test project to AIEngineeringTraining.slnx.
-3. Reference the shared class library. Do not link its source files into individual projects or add virtual shared folders. For an application two directories below the repository root, include:
+3. Reference the shared class library. Do not link its source files into individual projects or add virtual shared folders. For an application three directories below the repository root, include:
 
 ```xml
 <ItemGroup>
-  <ProjectReference Include="../../shared/shared/shared.csproj" />
+  <ProjectReference Include="../../../shared/shared/shared.csproj" />
 </ItemGroup>
 ```
 
@@ -147,7 +153,7 @@ Use existing pinned package versions when suitable. Check official documentation
 
 ## README format for every project
 
-Every project's README.md must follow the structure and writing style of the existing project READMEs. Before writing or updating one, read the [prompt engineering](01-prompt-engineering/prompt-engineering/README.md), [structured output](02-structured-output/structured-output/README.md), and [context engineering](03-context-engineering/context-engineering/README.md) examples.
+Every project's README.md must follow the structure and writing style of the existing project READMEs. Before writing or updating one, read the [prompt engineering](01-ai-application-fundamentals/01-prompt-engineering/prompt-engineering/README.md), [structured output](01-ai-application-fundamentals/02-structured-output/structured-output/README.md), and [context engineering](01-ai-application-fundamentals/03-context-engineering/context-engineering/README.md) examples.
 
 For the shared class library, describe the support library and its build command using the same section order.
 

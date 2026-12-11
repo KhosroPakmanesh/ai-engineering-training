@@ -1,0 +1,13 @@
+# Keep the Qdrant volume created before the lesson moved.
+name: 06-rag-vector-databases
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    volumes:
+      - qdrant-storage:/qdrant/storage
+volumes:
+  qdrant-storage:
