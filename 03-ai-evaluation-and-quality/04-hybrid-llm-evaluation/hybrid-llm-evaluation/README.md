@@ -2,6 +2,8 @@
 
 Hybrid evaluation combines code checks with ratings from an AI judge. This experiment compares two models answering questions about fictional résumés and decides whether the candidate meets the release requirements. **Program.cs** shows the stages, **LocalScorer.cs** checks the facts and compares the text, **JudgeRequest.cs** calls the two Microsoft evaluators, and **OutputPrinter.cs** shows the measurements and decision.
 
+[Module 03 lesson sequence](../../README.md#project-sequence)
+
 | Concept | What to inspect |
 | --- | --- |
 | Benchmark | The two models get the same questions, sources, instructions, generation settings, and answer schema. |
@@ -87,6 +89,8 @@ Low text similarity by itself leaves the decision unchanged. High judge ratings 
 1. Read the saved certification paraphrase and negation. Predict which reply will have higher text overlap and which one the source supports.
 2. Run calibration. Compare F1, GLEU, the forbidden phrase check, the human review, and the judge's explanation.
 3. Rewrite the paraphrase while keeping the credential and meaning. Review its two reference ratings, rebuild, and compare the saved reports.
+
+[Back to the course overview](../../../README.md)
 
 ## Files to read
 

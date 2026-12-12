@@ -2,6 +2,8 @@
 
 Function calling lets an AI ask your application to run a C# method and then use its result. Here, the model answers a question about three fictional backend jobs by selecting `CalculateExperience`. C# merges overlapping work dates and counts full calendar months. **Program.cs** shows the main stages. **ExperienceInputsLoader.cs** reads the jobs, **ExperienceInputsValidator.cs** checks the question and dates, **ExperienceAssistant.cs** declares the instruction, tool, and request settings, and **ExperienceCalculator.cs** performs the arithmetic. **ToolExecutionValidator.cs** checks that the function really ran, **ExperienceResponseParser.cs** reads the answer, calculation result, and call counts, and **ExperienceResultValidator.cs** checks the final total and citation. **OutputPrinter.cs** explains the tool sequence, prints the redacted execution log, and presents the accepted answer and measurements.
 
+[Module 01 lesson sequence](../../README.md#project-sequence)
+
 | Path | Concept |
 | --- | --- |
 | Direct invocation | C# validates known arguments with `ExperienceInputsValidator`, then calls `ExperienceCalculator.CalculateExperience`. Deterministic tests exercise this path without an API. |
@@ -102,6 +104,8 @@ The checks establish that the printed number matches an executed calculation ove
 2. Change one start date to the middle of a month and rebuild. Predict which whole calendar months remain covered after merging.
 3. Change `evaluationDateString` in Program.cs. The current role should use that exact date. Try an invalid date and observe that the program stops before a model request.
 4. Read the direct calculator tests, then follow the same function through ExperienceAssistant.cs and its native framework loop. Each successful run makes another two model calls, with at most six HTTP attempts.
+
+[Next lesson · Reliable AI Application](../../05-reliable-ai-application/reliable-ai-application/README.md)
 
 ## Files to read
 

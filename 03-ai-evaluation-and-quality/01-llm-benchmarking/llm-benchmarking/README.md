@@ -2,6 +2,8 @@
 
 A benchmark gives two models the same work so you can make a release decision from the results. This experiment compares a current model and a candidate on fictional resume questions with known answers. **Program.cs** loads, prepares, runs, and saves the comparison. **BenchmarkRequest.cs** constructs the agents and records raw replies. **BenchmarkScorer.cs** applies the local checks, **MetricsCalculator.cs** combines the results, and **OutputPrinter.cs** presents the cases and measurements.
 
+[Module 03 lesson sequence](../../README.md#project-sequence)
+
 | Concept | What you can inspect |
 | --- | --- |
 | Golden dataset | Twenty cases with known facts, examples of false claims, and questions whose answers are missing. |
@@ -66,6 +68,8 @@ N/A means a measure has no applicable observations. Exact fact checks compare li
 1. Choose a baseline and candidate. Before running, write down which failures would block your release.
 2. Compare the output for `certification-missing` and `incident-facts`. Inspect the raw answers when a model passes one check and fails another.
 3. Set the case count in Program.cs to one and rerun twice. Compare each model's answers across the saved reports with the same prompt hash.
+
+[Next lesson · Text Similarity Evaluation](../../02-text-similarity-evaluation/text-similarity-evaluation/README.md)
 
 ## Files to read
 

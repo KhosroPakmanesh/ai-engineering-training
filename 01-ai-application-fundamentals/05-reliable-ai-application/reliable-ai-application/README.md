@@ -2,6 +2,8 @@
 
 A reliable AI application checks the inputs, the work done by tools, and the final answer before presenting a result. Here, one agent helps assemble a candidate profile for a specific experience requirement. **Program.cs** shows the workflow in order. **ContextSelector.cs** chooses the roles, **ResumeAssistant.cs** configures the two agent runs, and **ExperienceCalculator.cs** counts months. **ProfileSchemaValidator.cs** and **ProfileValidator.cs** decide whether the proposed profile can reach **OutputPrinter.cs**.
 
+[Module 01 lesson sequence](../../README.md#project-sequence)
+
 | Stage | What to inspect |
 | --- | --- |
 | Prompt engineering | The first instruction asks for one function call. The second asks for one JSON object with exact source facts and null for unknowns. |
@@ -74,6 +76,8 @@ The output includes indented JSON and a separate list of accepted source IDs and
 2. Run the application and compare the selected roles, merged ranges, and cited highlights with your prediction.
 3. Raise `minimumMonths` to 37 and rebuild. The selected context and month count stay the same while the status changes to `below_minimum`.
 4. Restore the threshold and set the end date of R2 to `null` while keeping `isCurrent` false. The total should become unknown. Try a skill tag absent from the source to see a zero-call outcome.
+
+[Next lesson · Embeddings and Semantic Search](../../../02-knowledge-and-tool-integration/01-embeddings-semantic-search/embeddings-semantic-search/README.md)
 
 ## Files to read
 

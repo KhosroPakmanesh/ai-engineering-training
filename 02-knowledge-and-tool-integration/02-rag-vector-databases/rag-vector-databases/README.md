@@ -2,6 +2,8 @@
 
 Retrieval-augmented generation (RAG) means finding relevant source text before asking an AI to answer. This experiment answers named-skill questions about six fictional projects. For example, the Docker question should lead to Mira's container delivery work in project-a.md. **Program.cs** shows loading, chunking, indexing, retrieval, evidence selection, requests, citation checks, and saved results in order. **RagAnswerer.cs** constructs the native agent and makes its request. **EvidenceSelector.cs** and **CitationValidator.cs** keep the local checks separate from generation.
 
+[Module 02 lesson sequence](../../README.md#project-sequence)
+
 | Stage | Concept |
 | --- | --- |
 | MarkdownChunker.cs | Split source documents into bounded passages with source IDs. |
@@ -142,6 +144,8 @@ The saved JSON is a list of three objects with the requested fields. This illust
 3. Edit the container paragraph in project-a.md, rebuild, and run again. Compare the document embedding count, saved source text, and answer. Remove a section and verify its old chunk ID disappears from the index.
 4. Start Qdrant and change only selectedStoreBackend. Run the same experiment and compare rankings. To isolate database scoring precisely, use the same stored vectors; separate live runs can return different embeddings or generated text.
 5. Change only minimumScoreDouble or contextLimitInt within the validated bounds, keeping the documents, questions, models, and other settings fixed. Before running, identify the passages you expect to answer each question. Compare the INCLUDED and EXCLUDED candidates and observe when chat is skipped. A lower threshold does not make an unrelated passage factual evidence. If you later change chunkSizeInt or overlapInt, follow the new-index instructions in Run before comparing results.
+
+[Next lesson · Model Context Protocol](../../03-mcp-server/mcp-client/README.md)
 
 ## Files to read
 

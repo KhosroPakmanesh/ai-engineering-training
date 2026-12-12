@@ -2,6 +2,8 @@
 
 An embedding is a list of numbers that represents text. Texts with related meanings can have vectors pointing in similar directions. This experiment searches 12 fictional software project descriptions twice: once by meaning and once by matching words. **Program.cs** shows the complete flow, and **AlternativeProgram.cs** connects the same lesson to a SQLite vector-store collection. **ProjectEmbedder.cs** makes requests through Microsoft's common embedding interface, **EmbeddingResponseValidator.cs** checks the returned values, and **SemanticSearch.cs** and **LexicalSearch.cs** rank the same source texts. **OutputPrinter.cs** explains the comparison and presents the rankings, index details, and learning takeaway.
 
+[Module 02 lesson sequence](../../README.md#project-sequence)
+
 | Search | Concept |
 | --- | --- |
 | SEMANTIC | Compare query and project embeddings using cosine similarity. |
@@ -125,6 +127,8 @@ The original database has IndexMetadata and Projects tables. Vectors are JSON li
 2. Run the comparison. Inspect the original descriptions behind both lists. Check whether the proofreading project ranks highly and which results describe actual deployment work.
 3. Change `queryString` at the top of Program.cs to `deploying web services as Docker images`. Run again and inspect the changed keyword matches. Each run makes another two embedding calls, with up to six HTTP attempts.
 4. Change `topKInt` to 3, or edit one fictional description, then run again. Inspect the new ranking and stored text. Replacing the complete index prevents old versions from remaining as extra rows.
+
+[Next lesson · RAG and Vector Databases](../../02-rag-vector-databases/rag-vector-databases/README.md)
 
 ## Files to read
 

@@ -2,6 +2,8 @@
 
 A knowledge-grounded assistant shows which facts support its answer. This experiment answers four questions about fictional developer Alex Morgan using project notes and a maintained skills profile. **Program.cs** shows the route through retrieval, tool execution, and answer checks. **AssistantAgent.cs** makes the native agent calls. **ProfileTool.cs** controls access to the MCP server, and **AnswerValidator.cs** checks the response before **OutputPrinter.cs** displays it.
 
+[Module 02 lesson sequence](../../README.md#project-sequence)
+
 | Question | What to inspect |
 | --- | --- |
 | Which part of the library reservation API used PostgreSQL? | Project notes explain how the skill was used. The answer cites the passage about book availability. |
@@ -69,6 +71,8 @@ The provider receives fictional text and selected evidence and may charge for re
 1. Read [library-reservations.md](SampleData/Documents/library-reservations.md) and predict which passages support the PostgreSQL and Docker questions.
 2. Remove the Docker paragraph, then run again. Check that the combined question stops after retrieval, while the profile-only question still uses MCP.
 3. Restore the paragraph and run twice. Compare the document embedding plan before and after the index has the current notes.
+
+[Next lesson · LLM Benchmarking](../../../03-ai-evaluation-and-quality/01-llm-benchmarking/llm-benchmarking/README.md)
 
 ## Files to read
 

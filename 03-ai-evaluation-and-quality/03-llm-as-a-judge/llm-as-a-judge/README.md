@@ -2,6 +2,8 @@
 
 A judge model can rate answers after a retrieval change, including answers with several valid wordings. This experiment reviews four saved fictional resume answers from two imagined versions of a retrieval system. **Program.cs** prepares the cases and runs the judge. **JudgeRequest.cs** passes the saved inputs to the native evaluators, **JudgeScoreReader.cs** checks the returned ratings, and **OutputPrinter.cs** shows where the model and human ratings agree.
 
+[Module 03 lesson sequence](../../README.md#project-sequence)
+
 | Criterion | What you check |
 | --- | --- |
 | Groundedness | How well the source passage supports the claims in the answer. |
@@ -54,6 +56,8 @@ Use the 1-to-5 scale consistently when you review a new answer. A high groundedn
 1. Read the source and question for `certification-candidate` or `incident-candidate`. Rate both criteria yourself.
 2. Run the judge and compare its explanations with your ratings and the fixture notes.
 3. Change one answer and its human ratings in `SampleData/CalibrationCases.json`. Keep the judge and other inputs fixed and compare the two saved reports.
+
+[Next lesson · Hybrid LLM Evaluation](../../04-hybrid-llm-evaluation/hybrid-llm-evaluation/README.md)
 
 ## Files to read
 

@@ -2,6 +2,8 @@
 
 Structured output means asking the AI to return information in a fixed format that your code can read and check. Here, the AI turns a fictional resume into a JSON profile with named fields such as `name` and `skills`. **Program.cs** follows the steps from reading the resume to presenting the result. **CvExtractor.cs** asks the model for the profile and returns Microsoft's `AgentResponse<CandidateProfile>`. **JsonResumeSchemaValidator.cs** checks the original JSON before Program.cs reads `agentResponse.Result`, which lets Agent Framework convert it into records. **ProfileValidator.cs** checks the facts against the resume, and **ProfileNormalizer.cs** cleans up supported skill names. **OutputPrinter.cs** explains the stages and prints the accepted profile.
 
+[Module 01 lesson sequence](../../README.md#project-sequence)
+
 | File or framework member | Concept |
 | --- | --- |
 | [profile.schema.json](profile.schema.json) | Define which fields the JSON must contain and which kinds of values they accept. |
@@ -82,6 +84,8 @@ You still need to judge meaning: a quote mentioning a qualification does not pro
 2. Run the program and compare its profile with the resume and [the expected example](SampleData/profile.example.json). Look for a source quote supporting each extracted item.
 3. Change `resumeFileNameString` at the top of Program.cs to `resume-ambiguous.md` and run again. The missing degree, phone, and skill proficiency should remain `null`. The ambiguous start date should also be `null`, and SQL should appear once.
 4. Change one instruction in CvExtractor.cs and run again. Each run makes another model call, with up to three HTTP attempts. Observe which values change and which fields the schema still requires.
+
+[Next lesson · Context Engineering](../../03-context-engineering/context-engineering/README.md)
 
 ## Files to read
 

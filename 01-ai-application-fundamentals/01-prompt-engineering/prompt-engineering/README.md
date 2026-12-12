@@ -2,6 +2,8 @@
 
 Prompt engineering means changing the instructions you give the AI to influence its answer. Here, the AI summarizes one fictional resume three times, with a different instruction each time. **Program.cs** shows loading, validation, preparation, comparison, and presentation in order. **ComparisonInputsLoader.cs** reads every file once, **InputValidator.cs** checks the complete comparison, and **PromptPreparer.cs** builds all three prompts before requests begin. **PromptComparer.cs** runs the comparison and counts words. **ResumeSummarizer.cs** constructs the native agent and checks its response. **OutputPrinter.cs** explains the lesson and prints numbered summaries.
 
+[Module 01 lesson sequence](../../README.md#project-sequence)
+
 | Prompt file | Concept |
 | --- | --- |
 | [A-zero-shot.txt](Prompts/A-zero-shot.txt) | Zero-shot: ask for a summary without showing an example. |
@@ -74,6 +76,8 @@ The word counter splits text at spaces, tabs, and line breaks. It helps you chec
 2. Run the program and compare each summary with [the resume](resume.md). Look at both the wording and the facts it chose.
 3. Check whether C stayed within 70 words. For B, check whether the AI copied a fact from an example that does not appear in the candidate's resume.
 4. Change one prompt and run again. Each run makes another three model calls, with up to nine HTTP attempts. Keep the resume, model, and settings fixed so you can study the effect of that change.
+
+[Next lesson · Structured Output](../../02-structured-output/structured-output/README.md)
 
 ## Files to read
 

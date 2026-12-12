@@ -2,6 +2,8 @@
 
 Text similarity can help you find outputs that changed after a prompt update. This experiment scores saved replies to two fictional resume questions and compares the scores with a simple fact check. **Program.cs** loads, validates, scores, and ranks the replies. **TextSimilarityScorer.cs** calls Microsoft's F1 and GLEU evaluators, **AnswerFactChecker.cs** checks the expected claim, and **OutputPrinter.cs** presents the review order.
 
+[Module 03 lesson sequence](../../README.md#project-sequence)
+
 | Concept | What the experiment shows |
 | --- | --- |
 | Reference answer | A fixed sentence that answers the question using the resume. |
@@ -60,6 +62,8 @@ In the first example, the contradiction scores higher than the correct paraphras
 1. Rewrite the paraphrase while keeping the credential name and meaning.
 2. Run again and compare both scores and the fact check.
 3. Swap the names in an answer in `SampleData/WordOrderAnswers.json`. Compare how the scores and fact check respond.
+
+[Next lesson · LLM-as-a-Judge](../../03-llm-as-a-judge/llm-as-a-judge/README.md)
 
 ## Files to read
 

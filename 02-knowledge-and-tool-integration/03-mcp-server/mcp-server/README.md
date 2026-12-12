@@ -2,6 +2,8 @@
 
 An MCP server exposes tools that another application's MCP client can discover and call through a common protocol. In this lesson, the `mcp-client` application is the MCP host and contains that client component alongside its AI conversation logic. This separate server process owns two fictional resume profiles and one optional output directory. **Program.cs** loads and validates the sources, registers the official MCP SDK, and starts its STDIO transport. **ResumeTools.cs** exposes three tools, **ResumeWriter.cs** checks write permission and file restrictions, and **OutputPrinter.cs** sends its short status message to standard error. Run the complete lesson through the [client application](../mcp-client/README.md).
 
+[Module 02 lesson sequence](../../README.md#project-sequence)
+
 | Tool | Concept |
 | --- | --- |
 | `get_profile` | Read facts for one known fictional profile ID. |
@@ -66,6 +68,8 @@ Files are generated only under the configured versions directory. They contain t
 2. Add a skill to one profile, rebuild, and compare the direct result with the agent answer.
 3. Use the server and client permission tests to compare disabled and approved writes. Keep the content fixed while changing authorization.
 4. Inspect the filename tests before trying a repeated version. The original file must survive unchanged.
+
+[Next lesson · Knowledge-Grounded AI Assistant](../../04-knowledge-grounded-ai-assistant/knowledge-grounded-ai-assistant/README.md)
 
 ## Files to read
 

@@ -12,7 +12,7 @@ Build a small model-backed application one decision at a time. Start with what y
 
 ## Prerequisites
 
-You should be able to read a C# console program and run it with the .NET 10 SDK. Configure a chat model using the single shared settings file. Choose a model that supports JSON Schema for Structured Output and tools for Function Calling. The cumulative lesson uses both capabilities. [Shared setup and model selection](../README.md#choose-a-suitable-model)
+You should be able to read a C# console program and run it with the .NET 10 SDK. Configure a chat model using the single shared settings file. Choose a model that supports JSON Schema for Structured Output and tools for Function Calling. The cumulative lesson uses both capabilities. [Shared setup and model selection](../shared/shared/README.md#run)
 
 ## Project sequence
 

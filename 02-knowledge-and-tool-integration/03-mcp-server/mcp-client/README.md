@@ -2,6 +2,8 @@
 
 Model Context Protocol (MCP) lets an application discover and call tools in a separate program. The `mcp-client` console application is the MCP host: it contains both the AI conversation logic and an `McpClient` component that communicates with the server. Here, an agent asks a local resume server for Alex's fictional skills, such as C# and PostgreSQL. The server reads JSON and can save an approved Markdown resume. **Program.cs** shows discovery, direct invocation, the agent conversation, acceptance checks, and confirmation in order. **McpConnection.cs** starts the independently compiled server. **ResumeAssistant.cs** declares the agent and its native tool loop. **InputsValidator.cs** and **SkillAnswerValidator.cs** check the inputs and result. **ResumeSaver.cs** requires confirmation, and **OutputPrinter.cs** explains and prints each stage.
 
+[Module 02 lesson sequence](../../README.md#project-sequence)
+
 | Path | Concept |
 | --- | --- |
 | In-process function, as in [Function Calling](../../../01-ai-application-fundamentals/04-function-calling/function-calling/README.md) | Agent Framework calls a C# method inside the client application. |
@@ -130,6 +132,8 @@ The final preview contains the selected name, summary, and skills copied into Ma
 2. Change `profileIdString` in Program.cs to `sam` and rebuild. The schemas stay the same while the source facts and returned skills change. Each normal run makes another two model calls.
 3. Run again and decline saving. Then run and type `SAVE` after inspecting the Markdown. Compare the server permission messages and look for the versioned file at the printed path.
 4. Run the deterministic permission and filename tests. Follow a rejected direct `save_resume` request to ResumeWriter.cs: a tool name or an extra model argument cannot grant authorization.
+
+[Next lesson · Knowledge-Grounded AI Assistant](../../04-knowledge-grounded-ai-assistant/knowledge-grounded-ai-assistant/README.md)
 
 ## Files to read
 

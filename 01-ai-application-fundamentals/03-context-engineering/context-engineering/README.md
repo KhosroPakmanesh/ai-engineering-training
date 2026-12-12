@@ -2,6 +2,8 @@
 
 Context engineering means choosing the information the AI receives before it answers a question. This experiment reads six fictional project descriptions and asks the same question twice. **Program.cs** runs the comparison. **FullContextStrategy.cs** supplies every description, while **SelectedContextStrategy.cs** chooses descriptions that match the question. **ContextCreator.cs** packages both contexts into prompts. **ContextComparer.cs** sends both requests through the same steps, and **ContextEvidenceChecker.cs** checks each answer's citations and quotes. **OutputPrinter.cs** introduces the two contexts and presents the answers, measurements, and learning takeaway.
 
+[Module 01 lesson sequence](../../README.md#project-sequence)
+
 | Context | Concept |
 | --- | --- |
 | FULL | Give the AI all six project descriptions, within the size limit. |
@@ -73,6 +75,8 @@ A citation such as `[P1]` or `【P1】` points to a project description. Context
 2. Run the program. FULL should contain P1-P6 and SELECTED should contain only P1. Compare the answers, their supporting quotes, the prompt sizes, and the request times. Both requests have the description needed to answer the question.
 3. Change `questionString` at the top of Program.cs to `Which project used Kubernetes?` and run again. Then try `Which project used Salesforce?`. None of the descriptions mention Salesforce, so both answers should be `I don't have enough evidence to answer this question.`
 4. Change one project description or the selection rule in SelectedContextStrategy.cs and run again. Each run makes another two model calls, with up to six HTTP attempts. Observe which descriptions are selected and how the answer changes.
+
+[Next lesson · Function Calling](../../04-function-calling/function-calling/README.md)
 
 ## Files to read
 
