@@ -105,7 +105,7 @@ Requests send fictional project text and the query to OpenRouter and its upstrea
 
 The application prints native SDK exceptions for rejected credentials, unavailable models, quota limits, and server failures. Local checks report malformed or incompatible responses. HTTP 400 can mean unsupported model features or request format; 401 concerns credentials, 402 payment, 404 an unavailable model, and 429 quota or request limits. Fix the reported settings or account problem and rebuild. A failed document response stops before the query request. A query failure can leave the new document index saved, but no search result is accepted.
 
-The SQLite dependency is Microsoft.Data.Sqlite **10.0.13**, including its SQLite runtime through NuGet. The alternative adds CommunityToolkit.VectorData.SqliteVec **1.0.3-preview**, the preview SQLite connector for Microsoft's vector-store abstractions, and its native sqlite-vec extension. AI dependencies retain the versions in [shared.csproj](../../../shared/shared/shared.csproj): OpenAI 2.14.0, Microsoft.Agents.AI 1.25.0, Microsoft.Extensions.AI.OpenAI 10.11.0, and System.ClientModel 1.16.0. [AiClientFactory.cs](../../../shared/shared/AiClientFactory.cs) remains the shared AI entry point.
+Microsoft.Data.Sqlite brings in the SQLite runtime through NuGet. The alternative uses CommunityToolkit.VectorData.SqliteVec, the preview SQLite connector for Microsoft's vector-store abstractions, and its native sqlite-vec extension. AiClientFactory.cs creates the embedding client using the shared AI packages. [Application packages](embeddings-semantic-search.csproj) · [Shared AI packages](../../../shared/shared/shared.csproj) · [AiClientFactory.cs](../../../shared/shared/AiClientFactory.cs)
 
 ## Understand the results
 
@@ -172,7 +172,7 @@ Start with Program.cs and follow loading, validation, requests, normalization, s
 
 ## Tests
 
-Tests use Microsoft.NET.Test.Sdk 18.11.0, xunit 2.9.3, and xunit.runner.visualstudio 4.0.1. File names mirror the production counterparts.
+The xUnit test files mirror their production counterparts. [Test packages](../embeddings-semantic-search.tests/embeddings-semantic-search.tests.csproj)
 
 | Test file | Checks |
 | --- | --- |

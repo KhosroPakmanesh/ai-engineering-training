@@ -27,7 +27,7 @@ flowchart TD
     G -->|No| I["Program.cs + OutputPrinter.cs<br/>Save and inspect disagreements"]
 ```
 
-The project uses 10.11.0 of Microsoft.Extensions.AI.Evaluation.Quality. Its `GroundednessEvaluator` receives the source through `GroundednessEvaluatorContext`. The lesson uses its context-only rubric so relevance can be examined separately. `RelevanceEvaluator` receives the question. Both use the saved answer as a `ChatResponse` and the configured client through `ChatConfiguration`. Human ratings and notes are read after the judge returns its verdict. Empty or cut-short judge replies and invalid ratings are recorded as unavailable.
+The project uses Microsoft.Extensions.AI.Evaluation.Quality. Its `GroundednessEvaluator` receives the source through `GroundednessEvaluatorContext`. The lesson uses its context-only rubric so relevance can be examined separately. `RelevanceEvaluator` receives the question. Both use the saved answer as a `ChatResponse` and the configured client through `ChatConfiguration`. The results pair the judge ratings with the local human ratings and show the human review notes. Empty or cut-short judge replies and invalid ratings are recorded as unavailable. [Evaluator package](llm-as-a-judge.csproj)
 
 ## Run
 

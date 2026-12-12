@@ -70,7 +70,7 @@ Running the application sends the question and fictional work intervals to the s
 
 A successful run makes **one agent run containing exactly two model calls and one local tool execution**. This normally sends two HTTP requests and permits at most **six HTTP attempts** with the shared two-retry policy. Early failures can stop after zero, one, or two model calls. The shared **120-second deadline covers the entire conversation**, including both turns, local execution, retries, and waits. ExperienceAssistant.cs declares temperature 0.1 and a 2,048-token output limit for each turn. Model calls, local executions, and HTTP retries are different counts.
 
-Choose a Chat Completions model that supports function tools and the declared generation settings. OpenRouter requests require parameter support; Gemini receives no OpenRouter routing option. The shared library keeps the existing pinned versions: Microsoft.Agents.AI 1.25.0, Microsoft.Extensions.AI.OpenAI 10.11.0, OpenAI 2.14.0, and System.ClientModel 1.16.0.
+Choose a Chat Completions model that supports function tools and the declared generation settings. OpenRouter requests require parameter support. Gemini receives no OpenRouter routing option. The shared project pins the AI dependencies. [Shared AI packages](../../../shared/shared/shared.csproj)
 
 A missing or invalid reference date fails before an API request. Zero tool calls, unsupported tools, or a changed total or citation fail local checks. The entry point prints the native SDK error message, including the provider details supplied by the SDK. For 401/403, check the selected key and permissions; for 402, check credits; for 404, check model availability; for 429 or 5xx, check quota or availability. A 400 can indicate unsupported settings or tools. The provider factory preserves the configured model and provider and uses the shared retries.
 
@@ -132,7 +132,7 @@ Start with Program.cs and follow its separate loading and validation calls. Read
 
 ## Tests
 
-The project contains **40 cases: 39 deterministic cases and one live integration case**. Tests use Microsoft.NET.Test.Sdk 18.11.0, xunit 2.9.3, and xunit.runner.visualstudio 4.0.1.
+The xUnit project contains **40 cases: 39 deterministic cases and one live integration case**. [Test packages](../function-calling.tests/function-calling.tests.csproj)
 
 | Test file | Checks |
 | --- | --- |

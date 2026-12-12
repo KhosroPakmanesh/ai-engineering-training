@@ -10,7 +10,9 @@ Measure what changes when you switch a model or change how an application genera
 
 ## Prerequisites
 
-Use the .NET 10 SDK. Be familiar with fixed prompts, structured responses, and source evidence from the [Fundamentals module](../01-ai-application-fundamentals/README.md). The [Knowledge and Tool Integration module](../02-knowledge-and-tool-integration/README.md) gives context for reviewing retrieval-backed answers. Benchmarking needs two distinct chat models from the selected provider. LLM-as-a-Judge needs a chat model, and Text Similarity Evaluation runs locally with the supplied replies. [Shared provider setup](../shared/shared/README.md#run)
+Use the .NET 10 SDK. Be familiar with fixed prompts, structured responses, and source evidence from the [Fundamentals module](../01-ai-application-fundamentals/README.md). The [Knowledge and Tool Integration module](../02-knowledge-and-tool-integration/README.md) gives context for reviewing retrieval-backed answers.
+
+LLM Benchmarking needs distinct baseline and candidate chat models from the selected provider. LLM-as-a-Judge uses the configured chat model, and Text Similarity Evaluation runs locally with the supplied replies. Hybrid LLM Evaluation uses the selected provider's judge model setting for calibration. Its optional live benchmark also needs distinct baseline and candidate models. [Shared provider setup](../shared/shared/README.md#run) · [Hybrid model settings](04-hybrid-llm-evaluation/hybrid-llm-evaluation/README.md#run)
 
 ## Project sequence
 

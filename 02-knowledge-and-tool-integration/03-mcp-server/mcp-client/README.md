@@ -97,7 +97,7 @@ A successful run has **one agent run with exactly two model calls and one agent-
 
 ResumeAssistant.cs declares temperature 0.1 and a 2,048-token output limit per turn. Choose a chat model supporting function tools and those settings. The question, discovered tool descriptions and schemas, profile ID, and returned fictional skills are sent to OpenRouter and its upstream provider, or Google's Gemini API through its OpenAI-compatible endpoint. These calls may charge your account. The saved Markdown is built locally from source facts and is not sent to the model by the save stage.
 
-The existing pinned AI dependencies remain Microsoft.Agents.AI 1.25.0, Microsoft.Extensions.AI.OpenAI 10.11.0, OpenAI 2.14.0, and System.ClientModel 1.16.0. This lesson adds ModelContextProtocol.Core 2.3.1 to the client and ModelContextProtocol 2.3.1 plus Microsoft.Extensions.Hosting 10.0.0 to the server. All target net10.0. No Docker, Python, local model, embedding service, or GPU is required.
+The client uses ModelContextProtocol.Core and the shared AI library. The server uses ModelContextProtocol and Microsoft.Extensions.Hosting. Both applications and the shared library target `net10.0`. No Docker, Python, local model, embedding service, or GPU is required. [Client packages](mcp-client.csproj) · [Server packages](../mcp-server/mcp-server.csproj) · [Shared AI packages](../../../shared/shared/shared.csproj)
 
 Missing or invalid source data fails before a remote request. Missing settings stop after the local discovery demonstration. Native API and tool errors are printed by the entry point. For 401/403, check the selected key and permissions; for 402, check credits; for 404, check model availability; for 429 or 5xx, check quota or service availability. A 400 can indicate unsupported tools or settings. An empty or truncated answer fails the native response checks. A denied or failed save returns an MCP error and exits without claiming that a version was saved. The factory never silently switches providers or models.
 
@@ -169,7 +169,7 @@ Start with Program.cs. Follow the discovered McpClientTool objects into ResumeAs
 
 ## Tests
 
-The client and server contain **50 test cases: 49 deterministic cases and one live provider integration case**, in separate xUnit projects. They use the repository's pinned Microsoft.NET.Test.Sdk 18.11.0, xunit 2.9.3, and xunit.runner.visualstudio 4.0.1. Local process tests are deterministic and do not carry the `Integration` category. That category is reserved for the single live provider smoke test.
+The client and server contain **50 test cases: 49 deterministic cases and one live provider integration case**, in separate xUnit projects. The `Integration` category marks the live provider smoke test. The local process tests run with the deterministic suite. [Client test packages](../mcp-client.tests/mcp-client.tests.csproj) · [Server test packages](../mcp-server.tests/mcp-server.tests.csproj)
 
 | Test file | Checks |
 | --- | --- |

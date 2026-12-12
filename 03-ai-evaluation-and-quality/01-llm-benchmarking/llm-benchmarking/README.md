@@ -47,7 +47,7 @@ The default is **10 model calls** for five cases, normally 10 HTTP requests and 
 
 ## Understand the results
 
-OutputPrinter.cs shows two summary rows and a numbered block for each model's cases. The timestamped `benchmark-results-*.json` report in the executable folder keeps the raw answers, model IDs, generation settings, dataset hash, and ordered prompt hash. Hashes let you compare runs using the same data and instructions. A completed comparison with request failures saves its observations and exits with code 1. A low score by itself is a benchmark observation.
+OutputPrinter.cs shows one summary block per model under `Model comparison` and one numbered block per case under `Case results`. The timestamped `benchmark-results-*.json` report in the executable folder keeps the raw answers, model IDs, generation settings, dataset hash, and ordered prompt hash. Hashes let you compare runs using the same data and instructions. A completed comparison with request failures saves its observations and exits with code 1. A low score by itself is a benchmark observation.
 
 | Measure | How it is calculated |
 | --- | --- |

@@ -109,11 +109,13 @@ SampleData/questions.json                    Expected source IDs and an unsuppor
 context-engineering.csproj                    .NET 10 project, copied inputs, and shared reference
 ```
 
-Start with Program.cs and follow its loading, preparation, and comparison calls. Read FullContextStrategy.cs and SelectedContextStrategy.cs side by side to see what changes between the contexts. The `ScoreSection` loop shows how each keyword contributes points. In ProjectSectionParser.cs, `ParseProjectSection` keeps heading checks, section reading, and duplicate-ID checks together. ContextCreator.cs prepares both contexts in `CreateContextStrategies`; its `PrepareContext` method builds and checks both prompts. Then read `CompareContextAsync` in ContextComparer.cs: `RequestAsync` creates an agent and returns its native response from one RunAsync call, and `CreateResult` names each measurement beside its value. Use the console output to compare the answers, input sizes, and timings. AI dependencies are pinned in [shared.csproj](../../../shared/shared/shared.csproj). Tests use `Microsoft.NET.Test.Sdk` 18.11.0, `xunit` 2.9.3, and `xunit.runner.visualstudio` 4.0.1.
+Start with Program.cs and follow its loading, preparation, and comparison calls. Read FullContextStrategy.cs and SelectedContextStrategy.cs side by side to see what changes between the contexts. The `ScoreSection` loop shows how each keyword contributes points. In ProjectSectionParser.cs, `ParseProjectSection` keeps heading checks, section reading, and duplicate-ID checks together. ContextCreator.cs prepares both contexts in `CreateContextStrategies`; its `PrepareContext` method builds and checks both prompts. Then read `CompareContextAsync` in ContextComparer.cs: `RequestAsync` creates an agent and returns its native response from one RunAsync call, and `CreateResult` names each measurement beside its value. Use the console output to compare the answers, input sizes, and timings.
 
 ## Tests
 
 The solution includes `context-engineering.tests`, a small xUnit project with nineteen cases: seventeen deterministic cases and two integration cases. Test files mirror the source names and folders, including the `ContextStrategies/` folder.
+
+The shared and test project files contain the package version pins. [Shared AI packages](../../../shared/shared/shared.csproj) · [Test packages](../context-engineering.tests/context-engineering.tests.csproj)
 
 | Test file | Checks |
 | --- | --- |

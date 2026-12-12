@@ -50,7 +50,7 @@ dotnet build 02-knowledge-and-tool-integration/03-mcp-server/mcp-server/mcp-serv
 
 The client launches `dotnet` with an absolute path to the built DLL; [Windows and Unix launch examples](../mcp-client/README.md#run) show the exact argument shape. The trusted client passes `RESUME_MCP_ALLOW_WRITE` and `RESUME_MCP_VERSIONS_DIRECTORY` as child-process environment variables. Permission defaults to false; the directory defaults to `data/versions/` under the server's build output. An explicitly supplied directory must be absolute. Inputs are read from AppContext.BaseDirectory rather than the launch folder. No server command-line switches are needed.
 
-This project makes **zero model or embedding calls** and needs no credentials. Only the client reads the repository's single [settings template](../../../shared/shared/.env.example) through shared helpers. [AiClientFactory.cs](../../../shared/shared/AiClientFactory.cs) remains the only AI entry point for the client. Server packages are pinned to ModelContextProtocol 2.3.1 and Microsoft.Extensions.Hosting 10.0.0.
+This project makes **zero model or embedding calls** and needs no credentials. The client reads provider settings through shared helpers and creates its AI client through AiClientFactory.cs. The server project pins ModelContextProtocol and Microsoft.Extensions.Hosting. [Settings template](../../../shared/shared/.env.example) · [AiClientFactory.cs](../../../shared/shared/AiClientFactory.cs) · [Server packages](mcp-server.csproj)
 
 ## Understand the results
 
