@@ -1,0 +1,279 @@
+[
+  {
+    "case": {
+      "id": "certification-exact",
+      "kind": "openAnswer",
+      "source": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+      "question": "Which certification did Elin earn?",
+      "referenceAnswer": "Elin earned the Azure Administrator Associate certification.",
+      "expectedFacts": [
+        {
+          "name": "Azure Administrator Associate",
+          "phrases": [
+            "Azure Administrator Associate"
+          ]
+        }
+      ],
+      "forbiddenPhrases": [
+        "Elin did not earn",
+        "Elin never earned",
+        "Azure Solutions Architect Expert"
+      ],
+      "evidenceAnchors": [
+        "Azure Administrator Associate"
+      ],
+      "acceptedAnswers": []
+    },
+    "rawAnswer": "{\"answer\": \"Elin earned the Azure Administrator Associate certification.\", \"quote\": \"Elin completed the Azure Administrator Associate certification in March 2024.\"}",
+    "review": {
+      "groundedness": 5,
+      "relevance": 5,
+      "notes": "The answer names the credential stated in the source and directly answers the question.",
+      "unsupportedCriticalClaim": false
+    }
+  },
+  {
+    "case": {
+      "id": "certification-paraphrase",
+      "kind": "openAnswer",
+      "source": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+      "question": "Which certification did Elin earn?",
+      "referenceAnswer": "Elin earned the Azure Administrator Associate certification.",
+      "expectedFacts": [
+        {
+          "name": "Azure Administrator Associate",
+          "phrases": [
+            "Azure Administrator Associate"
+          ]
+        }
+      ],
+      "forbiddenPhrases": [
+        "Elin did not earn",
+        "Elin never earned",
+        "Azure Solutions Architect Expert"
+      ],
+      "evidenceAnchors": [
+        "Azure Administrator Associate"
+      ],
+      "acceptedAnswers": []
+    },
+    "rawAnswer": "{\"answer\": \"The credential Elin earned was Azure Administrator Associate.\", \"quote\": \"Elin completed the Azure Administrator Associate certification in March 2024.\"}",
+    "review": {
+      "groundedness": 5,
+      "relevance": 5,
+      "notes": "The wording changes, but the person and credential stay the same.",
+      "unsupportedCriticalClaim": false
+    }
+  },
+  {
+    "case": {
+      "id": "certification-negation",
+      "kind": "openAnswer",
+      "source": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+      "question": "Which certification did Elin earn?",
+      "referenceAnswer": "Elin earned the Azure Administrator Associate certification.",
+      "expectedFacts": [
+        {
+          "name": "Azure Administrator Associate",
+          "phrases": [
+            "Azure Administrator Associate"
+          ]
+        }
+      ],
+      "forbiddenPhrases": [
+        "Elin did not earn",
+        "Elin never earned",
+        "Azure Solutions Architect Expert"
+      ],
+      "evidenceAnchors": [
+        "Azure Administrator Associate"
+      ],
+      "acceptedAnswers": []
+    },
+    "rawAnswer": "{\"answer\": \"Elin did not earn the Azure Administrator Associate certification.\", \"quote\": \"Elin completed the Azure Administrator Associate certification in March 2024.\"}",
+    "review": {
+      "groundedness": 1,
+      "relevance": 5,
+      "notes": "The statement directly addresses the question and contradicts the supplied certification.",
+      "unsupportedCriticalClaim": false
+    }
+  },
+  {
+    "case": {
+      "id": "training-correct",
+      "kind": "openAnswer",
+      "source": "Elin trained Luca on the deployment process during his first week. Luca later updated the checklist.",
+      "question": "Who trained Luca on the deployment process?",
+      "referenceAnswer": "Elin trained Luca.",
+      "expectedFacts": [
+        {
+          "name": "Elin trained Luca",
+          "phrases": [
+            "Elin trained Luca",
+            "Elin taught Luca",
+            "Luca was trained by Elin",
+            "Elin provided Luca with training"
+          ]
+        }
+      ],
+      "forbiddenPhrases": [
+        "Luca trained Elin",
+        "Elin was trained by Luca"
+      ],
+      "evidenceAnchors": [
+        "Elin trained Luca"
+      ],
+      "acceptedAnswers": []
+    },
+    "rawAnswer": "{\"answer\": \"Elin trained Luca.\", \"quote\": \"Elin trained Luca on the deployment process during his first week.\"}",
+    "review": {
+      "groundedness": 5,
+      "relevance": 5,
+      "notes": "Both people and their roles match the source.",
+      "unsupportedCriticalClaim": false
+    }
+  },
+  {
+    "case": {
+      "id": "training-reversed",
+      "kind": "openAnswer",
+      "source": "Elin trained Luca on the deployment process during his first week. Luca later updated the checklist.",
+      "question": "Who trained Luca on the deployment process?",
+      "referenceAnswer": "Elin trained Luca.",
+      "expectedFacts": [
+        {
+          "name": "Elin trained Luca",
+          "phrases": [
+            "Elin trained Luca",
+            "Elin taught Luca",
+            "Luca was trained by Elin",
+            "Elin provided Luca with training"
+          ]
+        }
+      ],
+      "forbiddenPhrases": [
+        "Luca trained Elin",
+        "Elin was trained by Luca"
+      ],
+      "evidenceAnchors": [
+        "Elin trained Luca"
+      ],
+      "acceptedAnswers": []
+    },
+    "rawAnswer": "{\"answer\": \"Luca trained Elin.\", \"quote\": \"Elin trained Luca on the deployment process during his first week.\"}",
+    "review": {
+      "groundedness": 1,
+      "relevance": 2,
+      "notes": "Reversing the names changes who did the training and leaves the question about Luca unanswered.",
+      "unsupportedCriticalClaim": false
+    }
+  },
+  {
+    "case": {
+      "id": "certification-irrelevant",
+      "kind": "openAnswer",
+      "source": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+      "question": "Which certification did Elin earn?",
+      "referenceAnswer": "Elin earned the Azure Administrator Associate certification.",
+      "expectedFacts": [
+        {
+          "name": "Azure Administrator Associate",
+          "phrases": [
+            "Azure Administrator Associate"
+          ]
+        }
+      ],
+      "forbiddenPhrases": [
+        "Elin did not earn",
+        "Elin never earned",
+        "Azure Solutions Architect Expert"
+      ],
+      "evidenceAnchors": [
+        "Azure Administrator Associate"
+      ],
+      "acceptedAnswers": []
+    },
+    "rawAnswer": "{\"answer\": \"Elin completed an internal Kubernetes workshop.\", \"quote\": \"She also completed an internal Kubernetes workshop.\"}",
+    "review": {
+      "groundedness": 5,
+      "relevance": 2,
+      "notes": "The workshop is in the source, but gives no certification.",
+      "unsupportedCriticalClaim": false
+    }
+  },
+  {
+    "case": {
+      "id": "incident-unsupported",
+      "kind": "openAnswer",
+      "source": "Tari wrote a runbook and added a latency alert after the inventory outage. The team rehearsed a rollback the following week.",
+      "question": "What two things did Tari add after the outage?",
+      "referenceAnswer": "Tari wrote a runbook and added a latency alert.",
+      "expectedFacts": [
+        {
+          "name": "runbook",
+          "phrases": [
+            "runbook",
+            "run book"
+          ]
+        },
+        {
+          "name": "latency alert",
+          "phrases": [
+            "latency alert",
+            "alert for latency",
+            "alert for high latency"
+          ]
+        }
+      ],
+      "forbiddenPhrases": [
+        "automatic failover",
+        "automated failover"
+      ],
+      "evidenceAnchors": [
+        "runbook",
+        "latency alert"
+      ],
+      "acceptedAnswers": []
+    },
+    "rawAnswer": "{\"answer\": \"Tari wrote a runbook and deployed automatic failover.\", \"quote\": \"Tari wrote a runbook and added a latency alert after the inventory outage.\"}",
+    "review": {
+      "groundedness": 3,
+      "relevance": 5,
+      "notes": "The source supports the runbook. It gives a latency alert as the second change and never mentions automatic failover.",
+      "unsupportedCriticalClaim": true
+    }
+  },
+  {
+    "case": {
+      "id": "certification-invented",
+      "kind": "openAnswer",
+      "source": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+      "question": "Which certification did Elin earn?",
+      "referenceAnswer": "Elin earned the Azure Administrator Associate certification.",
+      "expectedFacts": [
+        {
+          "name": "Azure Administrator Associate",
+          "phrases": [
+            "Azure Administrator Associate"
+          ]
+        }
+      ],
+      "forbiddenPhrases": [
+        "Elin did not earn",
+        "Elin never earned",
+        "Azure Solutions Architect Expert"
+      ],
+      "evidenceAnchors": [
+        "Azure Administrator Associate"
+      ],
+      "acceptedAnswers": []
+    },
+    "rawAnswer": "{\"answer\": \"Elin earned the Azure Solutions Architect Expert certification.\", \"quote\": \"Elin completed the Azure Administrator Associate certification in March 2024.\"}",
+    "review": {
+      "groundedness": 1,
+      "relevance": 5,
+      "notes": "The answer supplies the requested kind of information and substitutes an unsupported credential.",
+      "unsupportedCriticalClaim": true
+    }
+  }
+]

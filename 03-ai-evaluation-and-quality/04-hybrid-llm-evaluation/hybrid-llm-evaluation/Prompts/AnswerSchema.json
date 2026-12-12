@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "answer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "quote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "answer",
+    "quote"
+  ],
+  "additionalProperties": false
+}

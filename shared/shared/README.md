@@ -1,13 +1,15 @@
 # Shared Plumbing: one small library
 
-This library hides the connection differences between OpenRouter and Gemini while the learning applications use Microsoft Agent Framework directly. **AiClientFactory.cs** manually registers lightweight provider strategies in its constructor and selects one to create an IChatClient, the framework's common model-client interface. **Providers/OpenRouterProvider.cs** and **Providers/GeminiProvider.cs** own their names, configuration keys, endpoints, and provider-specific options. **SettingsReader.cs** uses those same registrations to read the selected connection into **ProviderSettings**. Chat lessons create their agents, declare prompts and tools, call RunAsync with native cancellation, and check native responses themselves. Embedding lessons use aiClientFactory.CreateEmbeddingGenerator to obtain `Microsoft.Extensions.AI.IEmbeddingGenerator<string, Embedding<float>>`. Requests, model and vector validation, normalization, and ranking remain visible in the lesson. **ConsoleOutput.cs** supplies simple headings and coloured lines; each application's **OutputPrinter.cs** owns its teaching text and result formatting.
+This library hides the connection differences between OpenRouter and Gemini while the learning applications use Microsoft Agent Framework directly. **AiClientFactory.cs** manually registers lightweight provider strategies in its constructor and selects one to create an IChatClient, the framework's common model-client interface. **Providers/OpenRouterProvider.cs** and **Providers/GeminiProvider.cs** own their names, configuration keys, endpoints, and provider-specific options. **SettingsReader.cs** parses the settings once into a **ProviderConfiguration** that can supply **ProviderSettings** for each requested model. Chat lessons create their agents, declare prompts and tools, call RunAsync with native cancellation, and check native responses themselves. Embedding lessons use aiClientFactory.CreateEmbeddingGenerator to obtain `Microsoft.Extensions.AI.IEmbeddingGenerator<string, Embedding<float>>`. Requests, model and vector validation, normalization, and ranking remain visible in the lesson. **ConsoleOutput.cs** supplies simple headings and coloured lines; each application's **OutputPrinter.cs** owns its teaching text and result formatting.
 
 | Method or value | Purpose |
 | --- | --- |
 | new AiClientFactory() | Register internal OpenRouterProvider and GeminiProvider strategy objects. |
 | aiClientFactory.CreateClient | Let the selected strategy create a disposable IChatClient. |
 | aiClientFactory.CreateEmbeddingGenerator | Let the selected strategy create a disposable Microsoft IEmbeddingGenerator. |
-| SettingsReader.ReadSettingsAsync and ParseSettings | Check the selected key and chat model; useEmbeddingModelBool: true selects its separate embedding model. |
+| SettingsReader.ReadConfigurationAsync and ParseSettings | Read the file, parse its values, and select the provider once. |
+| ProviderConfiguration | Check the key and requested model roles using that settings snapshot. |
+| SettingsReader.ReadSettingsAsync | Read the chat model or pass `useEmbeddingModelBool: true` to read the embedding model. |
 | SettingsReader.ReadComparisonSettingsAsync | Resolve the baseline and candidate models from one settings snapshot for LLM Benchmarking. |
 | ProviderSettings | Hold the selected provider's connection values without printing credentials. |
 | AiClientFactory.RequestTimeoutSeconds | Supply the common 120-second value for the SDK and each lesson's native deadline. |
@@ -23,7 +25,7 @@ Follow the arrows from settings to the selected provider, then through the lesso
 ```mermaid
 flowchart TD
     A["SettingsReader.cs<br/>Read the copied .env file"] --> B["AiClientFactory constructor<br/>Register lightweight provider strategies"]
-    B --> C{"Select the configured strategy<br/>Are its key and model usable?"}
+    B --> C{"ProviderConfiguration.cs<br/>Are the selected key and requested models usable?"}
     C -->|Yes| K{"Learning application<br/>Chat or embeddings?"}
     K -->|Chat| D["Learning application<br/>Create a factory and call CreateClient"]
     K -->|Embeddings| BE["Selected provider strategy<br/>Call CreateEmbeddingGenerator for Microsoft IEmbeddingGenerator"]
@@ -53,7 +55,7 @@ flowchart TD
     V -->|Failure| X
 ```
 
-SettingsReader reads the provider's metadata from the registered strategy. OpenRouterProvider supplies https://openrouter.ai/api/v1 and the OPENROUTER configuration prefix. GeminiProvider supplies https://generativelanguage.googleapis.com/v1beta/openai/ and the GEMINI prefix. Configuration checks run before any remote request. Unknown providers are rejected; unused providers require no valid settings.
+SettingsReader reads the provider's metadata from the registered strategy. OpenRouterProvider supplies https://openrouter.ai/api/v1 and the OPENROUTER configuration prefix. GeminiProvider supplies https://generativelanguage.googleapis.com/v1beta/openai/ and the GEMINI prefix. ProviderConfiguration checks the models the lesson requests before any remote work. This lets Hybrid LLM Evaluation resolve the judge from one snapshot and check the baseline and candidate from that same snapshot when the learner selects the benchmark.
 
 Both strategies use Providers/OpenAiCompatibleClient.cs to construct native OpenAI .NET SDK chat or embedding clients with the selected model, credentials, endpoint, HTTP transport, and retry policy. GeminiProvider also handles an omitted embedding index zero: it restores zero only when exactly one index is absent and every positive index is present once. The common EmbeddingResponseOrderPolicy then rejects ambiguous omissions, duplicates, and invalid indexes and restores input order. Microsoft's standard AsIEmbeddingGenerator adapter converts the ordered SDK response into `GeneratedEmbeddings<Embedding<float>>` without exposing SDK types in the lesson. For chat schema or tool requests, the internal chat adapter clones native options and creates fresh underlying options for each model turn. OpenRouterProvider adds provider.require_parameters=true; GeminiProvider supplies no routing extension. The chat adapter preserves opaque assistant tool metadata, including Gemini thought signatures returned directly or through OpenRouter, for the next turn.
 
@@ -68,6 +70,8 @@ Install the .NET 10 SDK. Create .env in this folder from [.env.example](.env.exa
 Set AI_PROVIDER=openrouter with OPENROUTER_API_KEY and OPENROUTER_MODEL, or AI_PROVIDER=gemini with GEMINI_API_KEY and GEMINI_MODEL. For the embedding lesson, configure OPENROUTER_EMBEDDING_MODEL or GEMINI_EMBEDDING_MODEL in this same file. ReadSettingsAsync(folderString, useEmbeddingModelBool: true) requires the selected embedding model and key, without requiring or changing its chat model. Chat lessons continue to use their existing model keys. Only the selected provider needs valid values. An absent AI_PROVIDER defaults to OpenRouter; blank and unsupported names are rejected.
 
 For LLM Benchmarking, add the selected provider's comparison model in the same file with `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL`. Both settings records use one provider and credential. The candidate must differ from the baseline.
+
+For Hybrid LLM Evaluation, set `OPENROUTER_JUDGE_MODEL` or `GEMINI_JUDGE_MODEL` for the selected provider. The lesson resolves the judge for calibration and also resolves the baseline and candidate when the learner selects a benchmark.
 
 From this folder, build the library:
 
@@ -85,7 +89,7 @@ Choose a model supporting the lesson's temperature and output limit. Structured 
 
 ## Understand the results
 
-SettingsReader returns ProviderSettings after checking the selected key and model for missing values and example placeholders. ProviderSettings.ToString shows only the provider name and model. Those local checks do not prove that credentials work or that a model is available; the actual request finds those problems.
+ProviderConfiguration returns ProviderSettings after checking the selected key and requested model for missing values and example placeholders. ProviderSettings.ToString shows only the provider name and model. The actual request checks whether the credentials work and the model is available.
 
 CreateClient returns a disposable native IChatClient. CreateEmbeddingGenerator returns a disposable `Microsoft.Extensions.AI.IEmbeddingGenerator<string, Embedding<float>>`. Its GenerateAsync returns `GeneratedEmbeddings<Embedding<float>>` in input order, with returned model names and any reported usage. Raw index checks and ordering stay below Microsoft's adapter. The lesson checks count, model names, and vector values before a separate normalization stage. AgentResponse, UsageDetails, and FunctionResultContent remain framework types used by the lessons. Missing token counts stay unknown. ContextComparer maps them into its existing report format. ExperienceAssistant configures its native function loop and iteration limit, and its callback enforces one execution before calculation. After native response checks, Program.cs validates execution, asks ExperienceResponseParser to read the final answer and result, and validates that answer. Earlier assistant preambles are excluded.
 
@@ -105,7 +109,8 @@ ConsoleOutput.PrintHeading prints a green title and divider. PrintColoredLine ap
 
 ```text
 AiClientFactory.cs                               Manual strategy registration and selected-client creation
-SettingsReader.cs                                Selected-provider configuration parsing and checks
+SettingsReader.cs                                Read and parse one provider settings snapshot
+ProviderConfiguration.cs                         Resolve and check requested models
 ProviderSettings.cs                              Connection record with a credential-safe ToString
 ConsoleOutput.cs                                 Shared heading style and terminal colour handling
 Providers/IAiProviderStrategy.cs                  Internal strategy contract for Microsoft chat and embedding interfaces
@@ -117,6 +122,7 @@ Providers/AiRetryPolicy.cs                       Internal bounded HTTP retries a
 shared.csproj                                    Provider SDK dependencies and copied settings
 ../shared.tests/AiClientFactoryTests.cs           Native requests, strategies, metadata, and cancellation
 ../shared.tests/SettingsReaderTests.cs            Configuration selection and parsing
+../shared.tests/ProviderConfigurationTests.cs     Model roles and credential validation
 ../shared.tests/ProviderSettingsTests.cs          Credential-safe descriptions
 ../shared.tests/Providers/EmbeddingResponseOrderPolicyTests.cs  Mapping checks through Microsoft's adapter
 ../shared.tests/Providers/AiRetryPolicyTests.cs   Retry behavior through the SDK pipeline
@@ -131,7 +137,8 @@ Shared tests exercise registered provider strategies through the real SDK and fr
 | Test file | Checks |
 | --- | --- |
 | [AiClientFactoryTests.cs](../shared.tests/AiClientFactoryTests.cs) | Provider selection, rejection before HTTP, switching without option leakage, chat and embedding endpoints, schemas/tools, thought signatures, usage, native errors, cancellation, and Gemini omitted-zero handling. |
-| [SettingsReaderTests.cs](../shared.tests/SettingsReaderTests.cs) | Selected-provider metadata, unused credentials, invalid selectors, missing values, placeholders, independent chat and embedding settings, and two distinct models for a benchmark. |
+| [SettingsReaderTests.cs](../shared.tests/SettingsReaderTests.cs) | Parsing comments, quotes and equals signs, plus provider selection and invalid selectors. |
+| [ProviderConfigurationTests.cs](../shared.tests/ProviderConfigurationTests.cs) | Selected credentials, missing values, placeholders, separate embedding and judge settings, and distinct baseline and candidate models. |
 | [ProviderSettingsTests.cs](../shared.tests/ProviderSettingsTests.cs) | Descriptions omit credentials. |
 | [Providers/EmbeddingResponseOrderPolicyTests.cs](../shared.tests/Providers/EmbeddingResponseOrderPolicyTests.cs) | Input ordering, metadata preservation, and rejection of duplicate, missing, negative, and out-of-range embedding indexes. |
 | [Providers/AiRetryPolicyTests.cs](../shared.tests/Providers/AiRetryPolicyTests.cs) | Request preservation, retry limits, permanent errors, Retry-After, cancellation, and synchronous SDK calls. |

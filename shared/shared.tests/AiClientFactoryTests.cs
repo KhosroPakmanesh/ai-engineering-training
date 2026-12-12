@@ -41,7 +41,7 @@ public partial class AiClientFactoryTests
             "OPENROUTER_MODEL=vendor/model",
             "GEMINI_API_KEY=gemini-key",
             "GEMINI_MODEL=gemini-model"
-        ]);
+        ]).GetChatSettings();
         using var responseHandler = new ResponseHandler();
         using var httpClient = new HttpClient(responseHandler);
         using IChatClient iChatClient = new AiClientFactory().CreateClient(
@@ -97,6 +97,71 @@ public partial class AiClientFactoryTests
         Assert.Equal(
             27,
             agentResponse.Usage?.TotalTokenCount);
+    }
+
+    // Keep default zero penalties off Gemini's wire format while preserving the original options.
+    [Theory]
+    [InlineData(
+        "Gemini",
+        0f,
+        false)]
+    [InlineData(
+        "OpenRouter",
+        0f,
+        true)]
+    [InlineData(
+        "Gemini",
+        0.25f,
+        true)]
+    public async Task Only_gemini_omits_default_chat_penalties(
+        string providerString,
+        float penaltyFloat,
+        bool includesPenaltiesBool)
+    {
+        // Arrange
+        using var responseHandler = new ResponseHandler();
+        using var httpClient = new HttpClient(responseHandler);
+        using IChatClient iChatClient = new AiClientFactory().CreateClient(
+            TestSettings(providerString),
+            httpClient);
+        ChatOptions chatOptions = CreateOptions();
+        chatOptions.FrequencyPenalty = penaltyFloat;
+        chatOptions.PresencePenalty = penaltyFloat;
+
+        // Act
+        await iChatClient.GetResponseAsync(
+            "A fictional question.",
+            chatOptions);
+
+        // Assert
+        using JsonDocument jsonDocument = JsonDocument.Parse(Assert.Single(responseHandler.RequestBodyStrings));
+        JsonElement bodyJsonElement = jsonDocument.RootElement;
+        Assert.Equal(
+            includesPenaltiesBool,
+            bodyJsonElement.TryGetProperty(
+                "frequency_penalty",
+                out JsonElement frequencyPenaltyJsonElement));
+        Assert.Equal(
+            includesPenaltiesBool,
+            bodyJsonElement.TryGetProperty(
+                "presence_penalty",
+                out JsonElement presencePenaltyJsonElement));
+        if (includesPenaltiesBool)
+        {
+            Assert.Equal(
+                penaltyFloat,
+                frequencyPenaltyJsonElement.GetSingle());
+            Assert.Equal(
+                penaltyFloat,
+                presencePenaltyJsonElement.GetSingle());
+        }
+
+        Assert.Equal(
+            penaltyFloat,
+            chatOptions.FrequencyPenalty);
+        Assert.Equal(
+            penaltyFloat,
+            chatOptions.PresencePenalty);
     }
 
     // The lesson supplies the native JSON schema; only OpenRouter receives its routing extension.
@@ -512,8 +577,7 @@ public partial class AiClientFactoryTests
                 $"AI_PROVIDER={providerString}",
                 $"{prefixString}_API_KEY=test-key",
                 $"{prefixString}_EMBEDDING_MODEL=embedding-model"
-            ],
-            useEmbeddingModelBool: true);
+            ]).GetEmbeddingSettings();
         const string responseBodyString = """
             {"object":"list","model":"embedding-model","data":[
               {"object":"embedding","index":0,"embedding":[1.0,0.0]},

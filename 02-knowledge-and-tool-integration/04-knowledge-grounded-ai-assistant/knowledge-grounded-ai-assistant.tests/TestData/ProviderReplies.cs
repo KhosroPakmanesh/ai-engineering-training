@@ -4,26 +4,23 @@ namespace ResumeKnowledgeAssistant.Tests.TestData;
 
 internal static class ProviderReplies
 {
-    public static ProviderSettings EmbeddingProviderSettings
-    {
-        get;
-    } = SettingsReader.ParseSettings(
+    private static readonly ProviderConfiguration _providerConfiguration = SettingsReader.ParseSettings(
         [
             "AI_PROVIDER=openrouter",
             "OPENROUTER_API_KEY=test-key",
-            $"OPENROUTER_EMBEDDING_MODEL={ProviderResponseHandler.EmbeddingModelString}"
-        ],
-        useEmbeddingModelBool: true);
+            $"OPENROUTER_EMBEDDING_MODEL={ProviderResponseHandler.EmbeddingModelString}",
+            $"OPENROUTER_MODEL={ProviderResponseHandler.ChatModelString}"
+        ]);
+
+    public static ProviderSettings EmbeddingProviderSettings
+    {
+        get;
+    } = _providerConfiguration.GetEmbeddingSettings();
 
     public static ProviderSettings ChatProviderSettings
     {
         get;
-    } = SettingsReader.ParseSettings(
-        [
-            "AI_PROVIDER=openrouter",
-            "OPENROUTER_API_KEY=test-key",
-            $"OPENROUTER_MODEL={ProviderResponseHandler.ChatModelString}"
-        ]);
+    } = _providerConfiguration.GetChatSettings();
 
     // Write the same tool-call wire format that the OpenAI-compatible provider sends.
     public static string ToolCall(params (string NameString, string ArgumentsString)[] functionValueTuples)

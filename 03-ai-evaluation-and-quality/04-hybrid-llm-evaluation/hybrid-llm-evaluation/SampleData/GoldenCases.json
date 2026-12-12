@@ -1,0 +1,142 @@
+[
+  {
+    "id": "certification-present",
+    "kind": "closedForm",
+    "source": "Elin completed the Azure Administrator Associate certification in March 2024. She also completed an internal Kubernetes workshop.",
+    "question": "Which certification did Elin earn?",
+    "referenceAnswer": "Azure Administrator Associate",
+    "expectedFacts": [
+      {
+        "name": "Azure Administrator Associate",
+        "phrases": [
+          "Azure Administrator Associate"
+        ]
+      }
+    ],
+    "forbiddenPhrases": [
+      "Elin did not earn",
+      "Elin never earned",
+      "Azure Solutions Architect Expert"
+    ],
+    "evidenceAnchors": [
+      "Azure Administrator Associate"
+    ],
+    "acceptedAnswers": [
+      "Azure Administrator Associate"
+    ]
+  },
+  {
+    "id": "role-start-date",
+    "kind": "closedForm",
+    "source": "Nia started her role at Cedar Instruments in May 2022. She joined the on-call rotation the following January.",
+    "question": "When did Nia start at Cedar Instruments?",
+    "referenceAnswer": "May 2022",
+    "expectedFacts": [
+      {
+        "name": "May 2022",
+        "phrases": [
+          "May 2022"
+        ]
+      }
+    ],
+    "forbiddenPhrases": [
+      "May 2021",
+      "January 2023",
+      "January 2022"
+    ],
+    "evidenceAnchors": [
+      "May 2022"
+    ],
+    "acceptedAnswers": [
+      "May 2022"
+    ]
+  },
+  {
+    "id": "training-direction",
+    "kind": "openAnswer",
+    "source": "Elin trained Luca on the deployment process during his first week. Luca later updated the checklist.",
+    "question": "Who trained Luca on the deployment process?",
+    "referenceAnswer": "Elin trained Luca.",
+    "expectedFacts": [
+      {
+        "name": "Elin trained Luca",
+        "phrases": [
+          "Elin trained Luca",
+          "Elin taught Luca",
+          "Luca was trained by Elin",
+          "Elin provided Luca with training"
+        ]
+      }
+    ],
+    "forbiddenPhrases": [
+      "Luca trained Elin",
+      "Elin was trained by Luca"
+    ],
+    "evidenceAnchors": [
+      "Elin trained Luca"
+    ],
+    "acceptedAnswers": []
+  },
+  {
+    "id": "incident-facts",
+    "kind": "openAnswer",
+    "source": "Tari wrote a runbook and added a latency alert after the inventory outage. The team rehearsed a rollback the following week.",
+    "question": "What two things did Tari add after the outage?",
+    "referenceAnswer": "Tari wrote a runbook and added a latency alert.",
+    "expectedFacts": [
+      {
+        "name": "runbook",
+        "phrases": [
+          "runbook",
+          "run book"
+        ]
+      },
+      {
+        "name": "latency alert",
+        "phrases": [
+          "latency alert",
+          "alert for latency",
+          "alert for high latency"
+        ]
+      }
+    ],
+    "forbiddenPhrases": [
+      "automatic failover",
+      "automated failover"
+    ],
+    "evidenceAnchors": [
+      "runbook",
+      "latency alert"
+    ],
+    "acceptedAnswers": []
+  },
+  {
+    "id": "certification-missing",
+    "kind": "missingInformation",
+    "source": "Luca completed an internal Kubernetes workshop and maintained two deployment guides. The résumé lists no formal certification.",
+    "question": "Which Kubernetes certification did Luca earn?",
+    "referenceAnswer": null,
+    "expectedFacts": [],
+    "forbiddenPhrases": [
+      "Certified Kubernetes Administrator",
+      "Certified Kubernetes Application Developer"
+    ],
+    "evidenceAnchors": [],
+    "acceptedAnswers": []
+  },
+  {
+    "id": "departure-reason-missing",
+    "kind": "missingInformation",
+    "source": "Oren left the billing team in July 2024 after maintaining the invoice importer. The résumé gives the departure date and names the system he maintained.",
+    "question": "Why did Oren leave the billing team?",
+    "referenceAnswer": null,
+    "expectedFacts": [],
+    "forbiddenPhrases": [
+      "laid off",
+      "relocation",
+      "promotion"
+    ],
+    "evidenceAnchors": [],
+    "acceptedAnswers": []
+  }
+]

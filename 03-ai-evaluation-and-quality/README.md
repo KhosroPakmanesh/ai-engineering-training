@@ -22,4 +22,4 @@ Use the .NET 10 SDK. Be familiar with fixed prompts, structured responses, and s
 
 ## Cumulative project
 
-**Planned.** Hybrid LLM Evaluation will bring benchmark checks, text similarity, and calibrated judge ratings together to support a release decision. [04. Hybrid LLM Evaluation](04-hybrid-llm-evaluation/README.md)
+Hybrid LLM Evaluation calibrates a judge on reviewed answers, then offers a live comparison on the same golden questions for both models. Inspect the local checks, similarity scores, and judge ratings behind the candidate's release decision. [04. Hybrid LLM Evaluation](04-hybrid-llm-evaluation/README.md)

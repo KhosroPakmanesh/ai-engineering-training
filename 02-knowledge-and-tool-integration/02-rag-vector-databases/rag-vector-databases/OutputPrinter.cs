@@ -74,7 +74,10 @@ public static class OutputPrinter
     // Show retrieval separately before any answer is requested.
     public static void PrintRetrieval(PreparedAnswer preparedAnswer)
     {
-        PrintHeading($"\nRetrieved passages: {preparedAnswer.RagQuestion.TextString}");
+        PrintHeading("\nRetrieved passages");
+        PrintColoredLine(
+            $"QUESTION | {preparedAnswer.RagQuestion.TextString}",
+            ConsoleColor.Cyan);
         Console.WriteLine(
             $"Retrieved: {preparedAnswer.CandidateRetrievedChunks.Count}; included in answer context: {preparedAnswer.SelectedRetrievedChunks.Count}.");
         for (int indexInt = 0; indexInt < preparedAnswer.CandidateRetrievedChunks.Count; indexInt++)
@@ -84,19 +87,21 @@ public static class OutputPrinter
                 selectedRetrievedChunk.DocumentChunk.ChunkIdString == candidateRetrievedChunk.DocumentChunk
                 .ChunkIdString);
             PrintColoredLine(
-                $"\n── Candidate {indexInt + 1} ──────────────────────────",
+                $"\n  ── Candidate {indexInt + 1}",
                 ConsoleColor.White);
             PrintColoredLine(
-                $"SOURCE  | [{candidateRetrievedChunk.DocumentChunk.ChunkIdString}]",
+                $"  SOURCE  | [{candidateRetrievedChunk.DocumentChunk.ChunkIdString}]",
                 ConsoleColor.Cyan);
             PrintColoredLine(
-                $"COSINE  | {candidateRetrievedChunk.ScoreDouble:F4}",
+                $"  COSINE  | {candidateRetrievedChunk.ScoreDouble:F4}",
                 ConsoleColor.DarkYellow);
             PrintColoredLine(
-                $"CONTEXT | {(includedBool ? "INCLUDED in the answer context" : "EXCLUDED from the answer context")}",
+                $"  CONTEXT | {(includedBool ? "INCLUDED in the answer context" : "EXCLUDED from the answer context")}",
                 includedBool ? ConsoleColor.Cyan : ConsoleColor.DarkYellow);
+            string passageString = candidateRetrievedChunk.DocumentChunk.TextString.ReplaceLineEndings("\n    ");
             Console.WriteLine(
-                $"Heading: {candidateRetrievedChunk.DocumentChunk.HeadingString}\nPassage:\n{candidateRetrievedChunk.DocumentChunk.TextString}");
+                $"  Heading: {candidateRetrievedChunk.DocumentChunk.HeadingString}\n" +
+                $"  Passage:\n    {passageString}");
         }
 
         if (preparedAnswer.SelectedRetrievedChunks.Count == 0)

@@ -39,27 +39,36 @@ public static class OutputPrinter
         List<JudgeCaseResult> judgeCaseResults,
         string reportPathString)
     {
-        ConsoleOutput.PrintHeading("Judge and human ratings");
+        ConsoleOutput.PrintHeading("\nJudge and human ratings");
         int indexInt = 0;
         foreach (JudgeCaseResult judgeCaseResult in judgeCaseResults)
         {
             JudgeCase judgeCase = judgeCaseResult.JudgeCase;
-            ConsoleOutput.PrintColoredLine($"[{++indexInt}] {judgeCase.IdString} | {judgeCase.QuestionString}", ConsoleColor.Cyan);
-            Console.WriteLine($"SOURCE | {judgeCase.SourceString}");
-            Console.WriteLine($"ANSWER | {judgeCase.AnswerString}");
-            Console.WriteLine($"HUMAN NOTES | {judgeCase.HumanNotesString}");
+            ConsoleOutput.PrintColoredLine(
+                $"\n── Case {++indexInt} · {judgeCase.IdString} ──",
+                ConsoleColor.White);
+            ConsoleOutput.PrintColoredLine(
+                $"QUESTION | {judgeCase.QuestionString}",
+                ConsoleColor.Cyan);
+            Console.WriteLine(
+                $"SOURCE\n  {judgeCase.SourceString.ReplaceLineEndings("\n  ")}\n" +
+                $"ANSWER\n  {judgeCase.AnswerString.ReplaceLineEndings("\n  ")}\n" +
+                $"HUMAN NOTES\n  {judgeCase.HumanNotesString.ReplaceLineEndings("\n  ")}");
             PrintCriterion(judgeCaseResult.GroundednessCriterionResult);
             PrintCriterion(judgeCaseResult.RelevanceCriterionResult);
         }
 
+        ConsoleOutput.PrintHeading("\nRating agreement");
         PrintAgreement(judgeCaseResults.Select(judgeCaseResult => judgeCaseResult.GroundednessCriterionResult).ToList());
         PrintAgreement(judgeCaseResults.Select(judgeCaseResult => judgeCaseResult.RelevanceCriterionResult).ToList());
-        ConsoleOutput.PrintColoredLine($"Saved {reportPathString}", ConsoleColor.Gray);
+        ConsoleOutput.PrintColoredLine(
+            $"\nREPORT | {reportPathString}",
+            ConsoleColor.Gray);
     }
 
     public static void PrintTakeaway()
     {
-        ConsoleOutput.PrintHeading("Review a disagreement");
+        ConsoleOutput.PrintHeading("\nReview a disagreement");
         Console.WriteLine("Read the saved evidence and compare the human notes with the judge's explanation.");
         Console.WriteLine("Rewrite one saved answer and rate it yourself before sending it to the judge again.");
     }
@@ -67,15 +76,23 @@ public static class OutputPrinter
     private static void PrintCriterion(CriterionResult criterionResult)
     {
         string statusString = criterionResult.ErrorString is not null
-            ? $"ERROR | {criterionResult.ErrorString}"
+            ? "ERROR"
             : criterionResult.JudgeRatingInt == criterionResult.HumanRatingInt ? "AGREES" : "DIFFERS";
+        string judgeRatingString = criterionResult.JudgeRatingInt is int ratingInt ? $"{ratingInt}/5" : "N/A";
         ConsoleOutput.PrintColoredLine(
-            $"{criterionResult.CriterionString.ToUpperInvariant()} | HUMAN {criterionResult.HumanRatingInt}/5 | " +
-            $"JUDGE {criterionResult.JudgeRatingInt?.ToString() ?? "N/A"}/5 | {statusString}",
+            $"\n{criterionResult.CriterionString.ToUpperInvariant().PadRight(12)} | HUMAN {criterionResult.HumanRatingInt}/5  ·  " +
+            $"JUDGE {judgeRatingString}  ·  {statusString}",
             criterionResult.JudgeRatingInt == criterionResult.HumanRatingInt ? ConsoleColor.Gray : ConsoleColor.DarkYellow);
+        if (criterionResult.ErrorString is not null)
+        {
+            ConsoleOutput.PrintColoredLine(
+                $"  ERROR DETAIL\n    {criterionResult.ErrorString.ReplaceLineEndings("\n    ")}",
+                ConsoleColor.DarkYellow);
+        }
+
         if (!string.IsNullOrWhiteSpace(criterionResult.ReasonString))
         {
-            Console.WriteLine($"JUDGE REASON | {criterionResult.ReasonString}");
+            Console.WriteLine($"  JUDGE REASON\n    {criterionResult.ReasonString.ReplaceLineEndings("\n    ")}");
         }
     }
 

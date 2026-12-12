@@ -12,7 +12,9 @@ public static class OutputPrinter
         Console.WriteLine($"Can the candidate replace the current model? Both answer the same {caseCountInt} fictional resume questions.");
         int modelCallCountInt = caseCountInt * 2;
         ConsoleOutput.PrintColoredLine(
-            $"{baselineProviderSettings.NameString} | {baselineProviderSettings.ModelString} vs {candidateProviderSettings.ModelString}",
+            $"PROVIDER  | {baselineProviderSettings.NameString}\n" +
+            $"BASELINE  | {baselineProviderSettings.ModelString}\n" +
+            $"CANDIDATE | {candidateProviderSettings.ModelString}",
             ConsoleColor.Gray);
         ConsoleOutput.PrintColoredLine(
             $"{modelCallCountInt} model calls. Up to {modelCallCountInt * (AiClientFactory.MaxRetries + 1)} HTTP attempts " +
@@ -40,27 +42,39 @@ public static class OutputPrinter
         BenchmarkReport benchmarkReport,
         string reportPathString)
     {
-        ConsoleOutput.PrintHeading("Model comparison");
-        Console.WriteLine("CASES | JSON | SHAPE | FACT RECALL | FORBIDDEN | EXACT | EVIDENCE | ERRORS | P50 | P95 | MODEL");
+        ConsoleOutput.PrintHeading("\nModel comparison");
         foreach (ModelResult modelResult in benchmarkReport.ModelResults)
         {
             ModelSummary modelSummary = modelResult.ModelSummary;
-            Console.WriteLine($"{modelSummary.AttemptCountInt} | {Rate(modelSummary.JsonValidRateDouble)} | " +
-                $"{Rate(modelSummary.ShapeValidRateDouble)} | {Rate(modelSummary.FactRecallDouble)} | " +
-                $"{Rate(modelSummary.ForbiddenFactRateDouble)} | {Rate(modelSummary.ExactMatchRateDouble)} | " +
-                $"{Rate(modelSummary.EvidencePassRateDouble)} | {Rate(modelSummary.ErrorRateDouble)} | " +
-                $"{Milliseconds(modelSummary.P50MillisecondsDouble)} | {Milliseconds(modelSummary.P95MillisecondsDouble)} | " +
-                modelResult.ModelString);
+            ConsoleOutput.PrintColoredLine(
+                $"\nMODEL | {modelResult.ModelString}\n" +
+                $"CASES | {modelSummary.AttemptCountInt}  ·  ERRORS | {Rate(modelSummary.ErrorRateDouble)}",
+                ConsoleColor.Gray);
+            ConsoleOutput.PrintColoredLine(
+                $"JSON | {Rate(modelSummary.JsonValidRateDouble)}  ·  SHAPE | {Rate(modelSummary.ShapeValidRateDouble)}  ·  " +
+                $"EVIDENCE | {Rate(modelSummary.EvidencePassRateDouble)}\n" +
+                $"FACT RECALL | {Rate(modelSummary.FactRecallDouble)}  ·  FORBIDDEN | {Rate(modelSummary.ForbiddenFactRateDouble)}  ·  " +
+                $"EXACT | {Rate(modelSummary.ExactMatchRateDouble)}",
+                ConsoleColor.DarkYellow);
+            ConsoleOutput.PrintColoredLine(
+                $"P50 | {Milliseconds(modelSummary.P50MillisecondsDouble)}  ·  P95 | {Milliseconds(modelSummary.P95MillisecondsDouble)}",
+                ConsoleColor.Gray);
         }
 
+        ConsoleOutput.PrintHeading("\nCase results");
         foreach (ModelResult modelResult in benchmarkReport.ModelResults)
         {
-            ConsoleOutput.PrintHeading(modelResult.ModelString);
+            ConsoleOutput.PrintColoredLine(
+                $"\nMODEL | {modelResult.ModelString}",
+                ConsoleColor.Gray);
             int indexInt = 0;
             foreach (CaseResult caseResult in modelResult.CaseResults)
             {
                 ConsoleOutput.PrintColoredLine(
-                    $"[{++indexInt}] {caseResult.CaseIdString} | {caseResult.QuestionString}",
+                    $"\n── Case {++indexInt} · {caseResult.CaseIdString} ──",
+                    ConsoleColor.White);
+                ConsoleOutput.PrintColoredLine(
+                    $"QUESTION | {caseResult.QuestionString}",
                     ConsoleColor.Cyan);
                 if (caseResult.ErrorString is not null)
                 {
@@ -69,19 +83,24 @@ public static class OutputPrinter
                 }
 
                 CaseScore caseScore = caseResult.CaseScore!;
-                Console.WriteLine($"JSON {Status(caseScore.JsonValidBool)} | SHAPE {Status(caseScore.ShapeValidBool)} | " +
-                    $"FACTS {caseScore.MatchedFactCountInt}/{caseResult.ExpectedFactCountInt} | " +
-                    $"FORBIDDEN CLAIM {caseScore.ForbiddenFactFoundBool?.ToString() ?? "N/A"} | " +
-                    $"EXACT {Status(caseScore.ExactMatchBool)} | EVIDENCE {Status(caseScore.EvidencePassedBool)}");
+                ConsoleOutput.PrintColoredLine(
+                    $"JSON | {Status(caseScore.JsonValidBool)}  ·  SHAPE | {Status(caseScore.ShapeValidBool)}  ·  " +
+                    $"EXACT | {Status(caseScore.ExactMatchBool)}\n" +
+                    $"FACTS | {caseScore.MatchedFactCountInt}/{caseResult.ExpectedFactCountInt}  ·  " +
+                    $"FORBIDDEN CLAIM | {caseScore.ForbiddenFactFoundBool?.ToString() ?? "N/A"}  ·  " +
+                    $"EVIDENCE | {Status(caseScore.EvidencePassedBool)}",
+                    ConsoleColor.DarkYellow);
             }
         }
 
-        ConsoleOutput.PrintColoredLine($"Saved {reportPathString}", ConsoleColor.Gray);
+        ConsoleOutput.PrintColoredLine(
+            $"\nREPORT | {reportPathString}",
+            ConsoleColor.Gray);
     }
 
     public static void PrintTakeaway()
     {
-        ConsoleOutput.PrintHeading("Try the next release check");
+        ConsoleOutput.PrintHeading("\nTry the next release check");
         Console.WriteLine("Inspect a case where the models disagree. Read the quote to see whether it supports the claim.");
         Console.WriteLine("Change the case count to 1 and run twice to compare how each model answers the same question.");
     }

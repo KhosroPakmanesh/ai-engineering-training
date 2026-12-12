@@ -20,6 +20,8 @@ public static class OutputPrinter
         ConsoleOutput.PrintHeading("Knowledge-Grounded AI Assistant");
         Console.WriteLine("Project notes describe Alex Morgan’s work. An MCP server keeps the skills profile.");
         Console.WriteLine("Watch how each question selects its evidence and which sources the answer can cite.");
+
+        Console.WriteLine();
         foreach (SourceDocument sourceDocument in sourceDocuments)
         {
             ConsoleOutput.PrintColoredLine(
@@ -27,8 +29,10 @@ public static class OutputPrinter
                 ConsoleColor.Cyan);
         }
 
+        Console.WriteLine();
         ConsoleOutput.PrintColoredLine(
-            $"INDEX | {storeString} | {chunkCountInt} passages | {changedChunkCountInt} new or changed",
+            $"INDEX | {chunkCountInt} passages | {changedChunkCountInt} new or changed\n" +
+            $"        {storeString}",
             ConsoleColor.Gray);
         ConsoleOutput.PrintColoredLine(
             $"EMBEDDING | {embeddingProviderSettings.NameString} / {embeddingProviderSettings.ModelString}",
@@ -44,6 +48,8 @@ public static class OutputPrinter
             $"LIMITS | {AiClientFactory.MaxRetries} HTTP retries per request | " +
             $"{AiClientFactory.RequestTimeoutSeconds} seconds per model run or batch",
             ConsoleColor.Gray);
+
+        Console.WriteLine();
         foreach (McpClientTool mcpClientTool in mcpClientTools)
         {
             bool allowedBool = mcpClientTool.Name == ProfileTool.ToolNameString;
@@ -59,6 +65,7 @@ public static class OutputPrinter
         int answerCallsInt,
         int profileCallsInt)
     {
+        Console.WriteLine();
         ConsoleOutput.PrintColoredLine(
             $"CHAT PLAN | Up to {profileCallsInt + answerCallsInt} calls after document checks " +
             $"({profileCallsInt} profile requests and {answerCallsInt} answers)",
@@ -74,7 +81,9 @@ public static class OutputPrinter
         AssistantQuestion assistantQuestion,
         PreparedAnswer? preparedAnswer)
     {
-        ConsoleOutput.PrintHeading($"\nQuestion {questionNumberInt}");
+        ConsoleOutput.PrintColoredLine(
+            $"\n── Question {questionNumberInt} ────────────────────────",
+            ConsoleColor.White);
         ConsoleOutput.PrintColoredLine(
             $"QUESTION | {assistantQuestion.TextString}",
             ConsoleColor.Cyan);
@@ -95,15 +104,18 @@ public static class OutputPrinter
             RetrievedChunk retrievedChunk = preparedAnswer.CandidateRetrievedChunks[indexInt];
             bool selectedBool = preparedAnswer.SelectedRetrievedChunks.Contains(retrievedChunk);
             ConsoleOutput.PrintColoredLine(
-                $"CANDIDATE {indexInt + 1} | SOURCE | {retrievedChunk.DocumentChunk.ChunkIdString}",
+                $"\n  ── Candidate {indexInt + 1}",
                 ConsoleColor.White);
             ConsoleOutput.PrintColoredLine(
-                $"COSINE | {retrievedChunk.ScoreDouble:F3}",
+                $"  SOURCE | {retrievedChunk.DocumentChunk.ChunkIdString}",
+                ConsoleColor.Cyan);
+            ConsoleOutput.PrintColoredLine(
+                $"  COSINE | {retrievedChunk.ScoreDouble:F3}",
                 ConsoleColor.DarkYellow);
             ConsoleOutput.PrintColoredLine(
-                selectedBool ? "CONTEXT | Included" : "CONTEXT | Excluded",
+                selectedBool ? "  CONTEXT | Included" : "  CONTEXT | Excluded",
                 selectedBool ? ConsoleColor.Cyan : ConsoleColor.DarkYellow);
-            Console.WriteLine(JsonSerializer.Serialize(retrievedChunk.DocumentChunk.TextString));
+            Console.WriteLine($"  {JsonSerializer.Serialize(retrievedChunk.DocumentChunk.TextString)}");
         }
     }
 
@@ -113,6 +125,7 @@ public static class OutputPrinter
         int skillCountInt,
         UsageDetails? usageDetails)
     {
+        Console.WriteLine();
         ConsoleOutput.PrintColoredLine(
             $"MCP RESULT | {ProfileTool.GetSourceId(profileIdString)} | {skillCountInt} skills",
             ConsoleColor.Cyan);
@@ -137,6 +150,7 @@ public static class OutputPrinter
         GroundedAnswer groundedAnswer,
         string insufficientReasonString)
     {
+        Console.WriteLine();
         if (groundedAnswer.StatusString == GroundedAnswer.InsufficientEvidenceString)
         {
             ConsoleOutput.PrintColoredLine(

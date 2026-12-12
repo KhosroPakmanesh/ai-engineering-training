@@ -8,14 +8,28 @@ internal sealed class GeminiProvider : IAiProviderStrategy
     public string SettingsPrefixString => "GEMINI";
     public Uri EndpointUri { get; } = new("https://generativelanguage.googleapis.com/v1beta/openai/");
 
-    // Google's compatibility endpoint needs no OpenRouter routing options.
+    // Gemini can reject the explicit zero penalties sent by Microsoft's evaluators.
     public IChatClient CreateClient(
         ProviderSettings providerSettings,
         HttpClient? httpClient)
     {
-        return OpenAiCompatibleClient.CreateClient(
+        IChatClient iChatClient = OpenAiCompatibleClient.CreateClient(
             providerSettings,
             httpClient);
+        return iChatClient.AsBuilder()
+            .ConfigureOptions(chatOptions =>
+            {
+                if (chatOptions.FrequencyPenalty == 0)
+                {
+                    chatOptions.FrequencyPenalty = null;
+                }
+
+                if (chatOptions.PresencePenalty == 0)
+                {
+                    chatOptions.PresencePenalty = null;
+                }
+            })
+            .Build();
     }
 
     // Keep Google's omitted-zero convention below Microsoft's common embedding interface.

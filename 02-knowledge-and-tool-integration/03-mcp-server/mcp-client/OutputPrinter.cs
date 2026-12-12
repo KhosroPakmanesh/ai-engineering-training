@@ -14,6 +14,10 @@ public static class OutputPrinter
         Console.WriteLine(
             "The server owns fictional profiles. STDIO carries JSON-RPC messages between the two processes.");
         Console.WriteLine("Discovery and direct tool calls below make zero model requests and need no AI credentials.");
+        var schemaJsonSerializerOptions = new JsonSerializerOptions
+        {
+            WriteIndented = true
+        };
         int toolNumberInt = 1;
         foreach (McpClientTool mcpClientTool in mcpClientTools)
         {
@@ -24,7 +28,10 @@ public static class OutputPrinter
                 $"SOURCE | {mcpClientTool.Name}",
                 ConsoleColor.Cyan);
             Console.WriteLine($"DESCRIPTION | {mcpClientTool.Description}");
-            Console.WriteLine($"SCHEMA | {JsonSerializer.Serialize(mcpClientTool.JsonSchema)}");
+            string schemaString = JsonSerializer.Serialize(
+                mcpClientTool.JsonSchema,
+                schemaJsonSerializerOptions);
+            Console.WriteLine($"SCHEMA\n  {schemaString.ReplaceLineEndings("\n  ")}");
         }
     }
 

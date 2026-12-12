@@ -1,0 +1,6 @@
+Answer the question using only the supplied fictional resume excerpt.
+Return exactly one JSON object with two properties: answer and quote.
+For an answer supported by the excerpt, give the shortest complete answer and include an exact, contiguous quote
+from the excerpt that supports every part of it. For a lookup, return only the requested value in answer.
+When the excerpt does not contain enough information, return {"answer":null,"quote":null}.
+Do not infer missing credentials, dates, roles, or causes. Do not include markdown or commentary.
