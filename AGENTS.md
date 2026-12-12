@@ -93,11 +93,11 @@ Example request: `$create-learning-project Implement a small project demonstrati
 ## Use one credentials file
 
 - The only source configuration is shared/shared/.env. Create it from shared/shared/.env.example.
-- Select `AI_PROVIDER=openrouter` or `AI_PROVIDER=gemini`. Use OPENROUTER_API_KEY and OPENROUTER_MODEL for OpenRouter chat, or GEMINI_API_KEY and GEMINI_MODEL for direct Gemini chat. The selected provider also has settings for embedding, comparison, and judge models. Require only the key and model roles the lesson uses. An absent AI_PROVIDER defaults to OpenRouter for existing settings files. Never create another project-local .env or hardcode credentials. [Settings template](shared/shared/.env.example)
+- Keep the supported provider choices, model IDs, and copyable settings in the shared setup guide. Describe lesson-specific model requirements in each lesson without duplicating those choices. Require only the key and model roles the lesson uses. Preserve the existing fallback for settings files that omit `AI_PROVIDER`. Never create another project-local .env or hardcode credentials. [Shared provider setup](shared/shared/README.md#run)
 - Never print credentials, include them in examples, or commit shared/shared/.env. It is ignored by Git.
 - shared.csproj copies its .env to build output, and project references carry that file into executable and test output. Read that copy through SettingsReader using AppContext.BaseDirectory. Use ReadSettingsAsync for a single chat or embedding model, ReadComparisonSettingsAsync for a baseline and candidate pair, or ReadConfigurationAsync to resolve the required roles from one settings snapshot.
 - Rebuild after editing shared/shared/.env. Preserve the selected model unless changing it is part of the user's request.
-- Requests send prompts and document excerpts to the selected remote service: OpenRouter and its upstream provider, or Google's Gemini API through its OpenAI-compatible endpoint.
+- Requests send prompts and document excerpts to the remote services configured for the roles the lesson uses.
 
 ## Add a new project
 

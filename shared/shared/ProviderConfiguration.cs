@@ -3,29 +3,38 @@ using System.Diagnostics.CodeAnalysis;
 public sealed class ProviderConfiguration
 {
     private readonly IAiProviderStrategy _selectedIAiProviderStrategy;
+    private readonly IAiProviderStrategy _embeddingIAiProviderStrategy;
     private readonly Dictionary<string, string> _settingStringsDictionary;
 
     internal ProviderConfiguration(
         IAiProviderStrategy selectedIAiProviderStrategy,
+        IAiProviderStrategy embeddingIAiProviderStrategy,
         Dictionary<string, string> settingStringsDictionary)
     {
         _selectedIAiProviderStrategy = selectedIAiProviderStrategy;
+        _embeddingIAiProviderStrategy = embeddingIAiProviderStrategy;
         _settingStringsDictionary = settingStringsDictionary;
     }
 
     public ProviderSettings GetChatSettings()
     {
-        return GetModelSettings($"{_selectedIAiProviderStrategy.SettingsPrefixString}_MODEL");
+        return GetModelSettings(
+            _selectedIAiProviderStrategy,
+            $"{_selectedIAiProviderStrategy.SettingsPrefixString}_MODEL");
     }
 
     public ProviderSettings GetEmbeddingSettings()
     {
-        return GetModelSettings($"{_selectedIAiProviderStrategy.SettingsPrefixString}_EMBEDDING_MODEL");
+        return GetModelSettings(
+            _embeddingIAiProviderStrategy,
+            $"{_embeddingIAiProviderStrategy.SettingsPrefixString}_EMBEDDING_MODEL");
     }
 
     public ProviderSettings GetJudgeSettings()
     {
-        return GetModelSettings($"{_selectedIAiProviderStrategy.SettingsPrefixString}_JUDGE_MODEL");
+        return GetModelSettings(
+            _selectedIAiProviderStrategy,
+            $"{_selectedIAiProviderStrategy.SettingsPrefixString}_JUDGE_MODEL");
     }
 
     // Both models share one provider and key so the comparison changes only the model.
@@ -54,12 +63,15 @@ public sealed class ProviderConfiguration
     }
 
     // Check credentials and the requested model only when the lesson needs that role.
-    private ProviderSettings GetModelSettings(string modelKeyString)
+    private ProviderSettings GetModelSettings(
+        IAiProviderStrategy iAiProviderStrategy,
+        string modelKeyString)
     {
-        string prefixString = _selectedIAiProviderStrategy.SettingsPrefixString;
+        string prefixString = iAiProviderStrategy.SettingsPrefixString;
         if (!_settingStringsDictionary.TryGetValue(
             $"{prefixString}_API_KEY",
-            out string? keyString) || string.IsNullOrWhiteSpace(keyString) || keyString == "your-key" ||
+            out string? keyString) || string.IsNullOrWhiteSpace(keyString) ||
+            keyString is "your-key" or "your_gemini_api_key" ||
             !_settingStringsDictionary.TryGetValue(
                 modelKeyString,
                 out string? modelString) || IsMissingModel(modelString))
@@ -69,10 +81,10 @@ public sealed class ProviderConfiguration
         }
 
         return new ProviderSettings(
-            _selectedIAiProviderStrategy.NameString,
+            iAiProviderStrategy.NameString,
             keyString,
             modelString,
-            _selectedIAiProviderStrategy.EndpointUri);
+            iAiProviderStrategy.GetEndpoint(_settingStringsDictionary));
     }
 
     private static bool IsMissingModel([NotNullWhen(false)] string? modelString)

@@ -1,10 +1,10 @@
 # Shared Plumbing: one small library
 
-This library supplies model connections for OpenRouter and Gemini. **AiClientFactory.cs** registers lightweight provider strategies and selects one to create an `IChatClient` or an `IEmbeddingGenerator<string, Embedding<float>>`. **Providers/OpenRouterProvider.cs** and **Providers/GeminiProvider.cs** own their names, configuration keys, endpoints, and provider-specific options. **SettingsReader.cs** parses the settings into a **ProviderConfiguration** that supplies **ProviderSettings** for each requested model. The lessons make their agent, embedding, and evaluation calls directly using Microsoft Agent Framework and Microsoft.Extensions.AI types. **ConsoleOutput.cs** supplies simple headings and coloured lines. Each application's **OutputPrinter.cs** owns its teaching text and result formatting.
+This library supplies the model connections for the lessons. **AiClientFactory.cs** registers lightweight provider strategies and selects one to create an `IChatClient` or an `IEmbeddingGenerator<string, Embedding<float>>`. Each strategy under **Providers/** owns its name, configuration keys, endpoint, and provider-specific options. **SettingsReader.cs** parses the settings into a **ProviderConfiguration** that supplies **ProviderSettings** for each requested model. The lessons make their agent, embedding, and evaluation calls directly using Microsoft Agent Framework and Microsoft.Extensions.AI types. **ConsoleOutput.cs** supplies simple headings and coloured lines. Each application's **OutputPrinter.cs** owns its teaching text and result formatting.
 
 | Method or value | Purpose |
 | --- | --- |
-| new AiClientFactory() | Register internal OpenRouterProvider and GeminiProvider strategy objects. |
+| new AiClientFactory() | Register the internal provider strategies. |
 | aiClientFactory.CreateClient | Let the selected strategy create a disposable IChatClient. |
 | aiClientFactory.CreateEmbeddingGenerator | Let the selected strategy create a disposable Microsoft IEmbeddingGenerator. |
 | SettingsReader.ReadConfigurationAsync and ParseSettings | Read the file, parse its values, and select the provider once. |
@@ -16,7 +16,7 @@ This library supplies model connections for OpenRouter and Gemini. **AiClientFac
 | AiClientFactory.MaxRetries | Expose the two-retry limit without exposing the internal HTTP policy. |
 | ConsoleOutput.PrintHeading and PrintColoredLine | Print consistent headings and optional colours without owning lesson behavior. |
 
-The factory is the shared entry point for creating model clients. Its constructor registers each strategy under its own name. Only the selected strategy creates an SDK client, using the settings supplied by the lesson. To add a provider, implement an internal strategy and register it in the factory constructor. The existing lessons continue to use the common chat and embedding interfaces. Both strategies reuse the same internal OpenAI-compatible transport and keep their provider settings in their own classes.
+The factory is the shared entry point for creating model clients. Its constructor registers each strategy under its own name. Only the selected strategy creates an SDK client for a requested role. To add a provider, implement an internal strategy and register it in the factory constructor. The strategies reuse the same internal OpenAI-compatible transport and expose the common chat and embedding interfaces to the lessons.
 
 ## Execution flow
 
@@ -25,10 +25,10 @@ Follow the arrows from settings to the selected provider, then through the lesso
 ```mermaid
 flowchart TD
     A["SettingsReader.cs<br/>Read the copied .env file"] --> B["AiClientFactory constructor<br/>Register lightweight provider strategies"]
-    B --> C{"ProviderConfiguration.cs<br/>Are the selected key and requested models usable?"}
+    B --> C{"ProviderConfiguration.cs<br/>Resolve the provider for each requested role.<br/>Are its key and model usable?"}
     C -->|Yes| K{"Learning application<br/>Chat or embeddings?"}
     K -->|Chat| D["Learning application<br/>Create a factory and call CreateClient"]
-    K -->|Embeddings| BE["Selected provider strategy<br/>Call CreateEmbeddingGenerator for Microsoft IEmbeddingGenerator"]
+    K -->|Embeddings| BE["Embedding provider strategy<br/>Call CreateEmbeddingGenerator for Microsoft IEmbeddingGenerator"]
     BE --> BR["Learning application<br/>Link a native deadline and call generator.GenerateAsync"]
     BR --> H
     D --> E["Selected provider strategy<br/>Create its IChatClient with internal HTTP policy"]
@@ -60,9 +60,9 @@ flowchart TD
     V -->|Failure| X
 ```
 
-SettingsReader uses the registered strategy to select a provider. OpenRouterProvider supplies https://openrouter.ai/api/v1 and the OPENROUTER configuration prefix. GeminiProvider supplies https://generativelanguage.googleapis.com/v1beta/openai/ and the GEMINI prefix. ProviderConfiguration checks the models the lesson requests before any remote work. This lets Hybrid LLM Evaluation resolve the judge from one snapshot and check the baseline and candidate from that same snapshot when the learner selects the benchmark.
+SettingsReader uses the registered strategies to select the chat and embedding providers. ProviderConfiguration checks the models the lesson requests before any remote work. This lets Hybrid LLM Evaluation resolve the judge from one snapshot and check the baseline and candidate from that same snapshot when the learner selects the benchmark.
 
-Both strategies use Providers/OpenAiCompatibleClient.cs to construct native OpenAI .NET SDK chat or embedding clients with the selected model, credentials, endpoint, HTTP transport, and retry policy. GeminiProvider also handles an omitted embedding index zero. It restores zero only when exactly one index is absent and every positive index is present once. The common EmbeddingResponseOrderPolicy then rejects ambiguous omissions, duplicates, and invalid indexes and restores input order. Microsoft's standard AsIEmbeddingGenerator adapter converts the ordered SDK response into `GeneratedEmbeddings<Embedding<float>>` without exposing SDK types in the lesson. For chat schema or tool requests, the internal chat adapter clones native options and creates fresh underlying options for each model turn. OpenRouterProvider adds `provider.require_parameters=true`. GeminiProvider omits explicit zero frequency and presence penalties because the Gemini endpoint can reject them. The chat adapter preserves opaque assistant tool metadata, including Gemini thought signatures returned directly or through OpenRouter, for the next turn.
+The strategies use Providers/OpenAiCompatibleClient.cs to construct native OpenAI .NET SDK chat or embedding clients with the selected model, credentials, endpoint, HTTP transport, and retry policy. Provider response conventions are handled before EmbeddingResponseOrderPolicy rejects ambiguous omissions, duplicates, and invalid indexes and restores input order. Microsoft's standard AsIEmbeddingGenerator adapter converts the ordered SDK response into `GeneratedEmbeddings<Embedding<float>>` without exposing SDK types in the lesson. For chat schema or tool requests, the internal chat adapter clones native options and creates fresh underlying options for each model turn. It preserves any opaque assistant tool metadata for the next turn.
 
 Lessons use a native linked CancellationTokenSource around a complete agent operation, embedding batch, or model evaluator request. They call CancelAfter with AiClientFactory.RequestTimeoutSeconds. The 120-second deadline covers the operation's model turns, local tools, HTTP attempts, and retry waits. The SDK also uses 120 seconds for its network timeout. The lesson keeps the checks for answers, vectors, or ratings beside the stages that use them.
 
@@ -70,13 +70,83 @@ The internal Providers/AiRetryPolicy.cs permits two retries for HTTP 408, 429, 5
 
 ## Run
 
-Install the .NET 10 SDK. Create .env in this folder from [.env.example](.env.example). It is the only source settings file, and Git ignores it.
+Install the .NET 10 SDK. Copy [.env.example](.env.example) to `shared/shared/.env`, paste one settings block below, and replace the example API keys for the roles your lesson uses. Git ignores this settings file. When `AI_PROVIDER` is absent, existing settings files use OpenRouter. A blank or unsupported selector produces an error.
 
-Choose `AI_PROVIDER=openrouter` or `AI_PROVIDER=gemini` and set that provider's API key, `OPENROUTER_API_KEY` or `GEMINI_API_KEY`. For lessons that use the primary chat model, set `OPENROUTER_MODEL` or `GEMINI_MODEL`. For lessons that use embeddings, set `OPENROUTER_EMBEDDING_MODEL` or `GEMINI_EMBEDDING_MODEL`. Each lesson checks the model roles it needs. For example, `ReadSettingsAsync(folderString, useEmbeddingModelBool: true)` checks the embedding model and key. An absent `AI_PROVIDER` defaults to OpenRouter. Blank and unsupported provider names are rejected.
+| Model role | When the lesson uses it |
+| --- | --- |
+| Primary chat | Generates answers. In benchmark lessons it is also the baseline. |
+| Embedding | Converts text into vectors for Semantic Search, RAG, and Knowledge-Grounded AI Assistant. RAG and the assistant also use chat. |
+| Comparison | Generates candidate answers in LLM Benchmarking and Hybrid LLM Evaluation. It must differ from the baseline. |
+| Judge | Rates answers in Hybrid LLM Evaluation. Choose a model other than the two it judges and run calibration before the live comparison. |
 
-For LLM Benchmarking, add the selected provider's comparison model in the same file with `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL`. Both settings records use one provider and credential. The candidate must differ from the baseline.
+Use the lesson README to check its requirements for temperature, output limits, function tools, or the supplied JSON Schema. The blocks below give starting models for each role. Model availability and supported settings depend on the endpoint. Judge suitability depends on the calibration results.
 
-For Hybrid LLM Evaluation, set `OPENROUTER_JUDGE_MODEL` or `GEMINI_JUDGE_MODEL` for the selected provider. The lesson resolves the judge for calibration and also resolves the baseline and candidate when the learner selects a benchmark.
+### OpenRouter
+
+Get an API key from the [OpenRouter dashboard](https://openrouter.ai/settings/keys).
+
+```dotenv
+AI_PROVIDER=openrouter
+OPENROUTER_API_KEY=your-key
+OPENROUTER_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free
+OPENROUTER_EMBEDDING_MODEL=openai/text-embedding-3-small
+OPENROUTER_COMPARISON_MODEL=openai/gpt-oss-20b
+OPENROUTER_JUDGE_MODEL=openai/gpt-4o
+```
+
+The free Nemotron endpoint supports function tools. For lessons that require JSON Schema, including Hybrid LLM Evaluation's live generation, set `OPENROUTER_MODEL=qwen/qwen3.8-27b`. The strategy uses `provider.require_parameters=true` to route schema and tool requests to endpoints that support those parameters. Upstream deployments can differ, so benchmark results describe the models as served. [OpenRouterProvider.cs](Providers/OpenRouterProvider.cs) · [Nemotron model details](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free) · [Qwen model details](https://openrouter.ai/qwen/qwen3.8-27b) · [Endpoint support for structured output](https://openrouter.ai/docs/guides/features/structured-outputs#model-support)
+
+The comparison example uses the same GPT-OSS 20B model ID as the Groq block. Microsoft lists GPT-4o as a model it tested with both evaluator prompts. It still has to meet the lesson's calibration thresholds. [Comparison model](https://openrouter.ai/openai/gpt-oss-20b) · [Judge model](https://openrouter.ai/openai/gpt-4o) · [Microsoft groundedness rubric](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.ai.evaluation.quality.groundednessevaluator) · [Microsoft relevance rubric](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.ai.evaluation.quality.relevanceevaluator)
+
+The embedding example uses Text Embedding 3 Small. Check the model catalog for other IDs and the provider listings for the requested parameters. [Embedding model](https://openrouter.ai/openai/text-embedding-3-small) · [OpenRouter model catalog](https://openrouter.ai/models) · [Rate limits](https://openrouter.ai/docs/api-reference/limits)
+
+### Gemini
+
+Get an API key from [Google AI Studio](https://aistudio.google.com/apikey).
+
+```dotenv
+AI_PROVIDER=gemini
+GEMINI_API_KEY=your-key
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
+GEMINI_COMPARISON_MODEL=gemini-3.1-flash-lite
+GEMINI_JUDGE_MODEL=gemini-3.8-flash
+```
+
+The lessons use the OpenAI-compatible endpoint. Check whether it accepts the lesson's temperature and the keywords in its JSON Schema. [Model catalog](https://ai.google.dev/gemini-api/docs/models) · [OpenAI compatibility](https://ai.google.dev/gemini-api/docs/openai) · [JSON Schema support](https://ai.google.dev/gemini-api/docs/structured-output) · [Parameter guidance](https://ai.google.dev/gemini-api/docs/troubleshooting#recitation-issue)
+
+The strategy omits explicit zero frequency and presence penalties. It restores an omitted embedding index zero only when one index is absent and all positive indexes appear once. The shared chat adapter retains Gemini thought signatures for the next tool turn, including those received through OpenRouter. [GeminiProvider.cs](Providers/GeminiProvider.cs)
+
+### Groq
+
+Get a chat API key from [Groq Console](https://console.groq.com/keys). For lessons that use embeddings, get a second key from [Google AI Studio](https://aistudio.google.com/apikey).
+
+```dotenv
+AI_PROVIDER=groq
+GROQ_API_KEY=your-key
+GROQ_BASE_URL=https://api.groq.com/openai/v1
+GROQ_MODEL=qwen/qwen3.8-27b
+GROQ_COMPARISON_MODEL=openai/gpt-oss-20b
+GROQ_JUDGE_MODEL=openai/gpt-oss-120b
+GEMINI_API_KEY=your-key
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
+```
+
+Chat goes to Groq and embeddings go to Gemini. The Groq chat model supports tools and JSON Schema in separate requests, as used in the cumulative lessons. The strategy omits explicit zero frequency and presence penalties. The base URL shown is the default. A custom base URL must use HTTPS and omit credentials, query, and fragment. The client adds the chat completions path. [GroqProvider.cs](Providers/GroqProvider.cs) · [Groq model details](https://console.groq.com/docs/model/qwen/qwen3.8-27b) · [Structured output support](https://console.groq.com/docs/structured-outputs) · [OpenAI compatibility](https://console.groq.com/docs/openai)
+
+### Hybrid LLM Evaluation pacing
+
+The first attempt for each model can start immediately. Later attempts, including retries, follow the minimum gaps below. Pacing waits count toward the request deadline and reported latency. The first and last of 16 calibration calls are at least 3 minutes 15 seconds apart with a 13-second gap and at least 4 minutes apart with a 16-second gap.
+
+| Provider | Model IDs | Minimum gap between HTTP attempts |
+| --- | --- | --- |
+| Gemini | `gemini-3.5-flash-lite` | 5 seconds |
+| Gemini | `gemini-3.1-flash-lite`, `gemini-3.8-flash` | 13 seconds |
+| Groq | `openai/gpt-oss-120b` | 16 seconds |
+
+Pacing helps with per-minute limits within one run. Other runs can use the same quota. On a tier with 20 daily judge requests, calibration uses 16 and leaves four for live judging, which can use up to 16 more. [Gemini rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) · [Groq rate limits](https://console.groq.com/docs/rate-limits)
+
+### Build
 
 From this folder, build the library:
 
@@ -88,9 +158,7 @@ shared.csproj copies .env into build output, and application/test project refere
 
 Applications and tests use OpenAI, Microsoft.Agents.AI, Microsoft.Extensions.AI.OpenAI, and System.ClientModel through the shared project reference. The shared project file pins their versions. [Shared AI packages](shared.csproj)
 
-Building and running shared tests makes zero real model requests. A lesson sends fictional inputs to OpenRouter and its upstream provider, or directly to Google's Gemini API, and may charge your account. A model call normally sends one HTTP request and permits up to three attempts. Each lesson's README gives its exact call count.
-
-Choose a model supporting the lesson's temperature and output limit. Structured output also needs its JSON Schema, and function calling needs function tools. Changing provider configuration keeps lesson code unchanged, but feature support and generated answers can differ. The strategies preserve the requested settings.
+Building and running shared tests makes zero real model requests. Lessons send fictional inputs to the services configured for the roles they use and may charge your account. A model call normally sends one HTTP request and permits up to three attempts. Each lesson's README gives its exact call count.
 
 ## Understand the results
 
@@ -119,8 +187,7 @@ ProviderConfiguration.cs                         Resolve and check requested mod
 ProviderSettings.cs                              Connection record with a credential-safe ToString
 ConsoleOutput.cs                                 Shared heading style and terminal colour handling
 Providers/IAiProviderStrategy.cs                  Internal strategy contract for Microsoft chat and embedding interfaces
-Providers/OpenRouterProvider.cs                  OpenRouter configuration, endpoint, and routing extension
-Providers/GeminiProvider.cs                      Gemini configuration, endpoint, and omitted-zero index handling
+Providers/                                       Provider configuration, endpoints, and compatibility behavior
 Providers/OpenAiCompatibleClient.cs              Common SDK setup, native options, and tool metadata
 Providers/EmbeddingResponseOrderPolicy.cs        Raw embedding index checks and input ordering
 Providers/AiRetryPolicy.cs                       Internal bounded HTTP retries and provider waits
@@ -141,9 +208,9 @@ Shared tests exercise registered provider strategies through the real SDK and fr
 
 | Test file | Checks |
 | --- | --- |
-| [AiClientFactoryTests.cs](../shared.tests/AiClientFactoryTests.cs) | Provider selection, rejection before HTTP, switching without option leakage, chat and embedding endpoints, schemas/tools, thought signatures, usage, native errors, cancellation, and Gemini omitted-zero handling. |
+| [AiClientFactoryTests.cs](../shared.tests/AiClientFactoryTests.cs) | Provider selection, endpoint and credential routing for each role, schemas and tools, tool metadata, usage, native errors, cancellation, and provider response conventions. |
 | [SettingsReaderTests.cs](../shared.tests/SettingsReaderTests.cs) | Parsing comments, quotes and equals signs, plus provider selection and invalid selectors. |
-| [ProviderConfigurationTests.cs](../shared.tests/ProviderConfigurationTests.cs) | Selected credentials, missing values, placeholders, separate embedding and judge settings, and distinct baseline and candidate models. |
+| [ProviderConfigurationTests.cs](../shared.tests/ProviderConfigurationTests.cs) | Selected credentials, missing values, placeholders, mixed-provider settings, base URL validation, and distinct baseline and candidate models. |
 | [ProviderSettingsTests.cs](../shared.tests/ProviderSettingsTests.cs) | Descriptions omit credentials. |
 | [Providers/EmbeddingResponseOrderPolicyTests.cs](../shared.tests/Providers/EmbeddingResponseOrderPolicyTests.cs) | Input ordering, metadata preservation, and rejection of duplicate, missing, negative, and out-of-range embedding indexes. |
 | [Providers/AiRetryPolicyTests.cs](../shared.tests/Providers/AiRetryPolicyTests.cs) | Request preservation, retry limits, permanent errors, Retry-After, cancellation, and synchronous SDK calls. |
@@ -158,4 +225,4 @@ dotnet test shared/shared.tests/shared.tests.csproj
 
 You can also use Visual Studio's Test Explorer. Retry tests record requested waits without sleeping. The learning applications retain their own native response checks. Function-calling tests check the native iteration limit, final answer, and calculator evidence.
 
-References: [Microsoft.Extensions.AI embeddings](https://learn.microsoft.com/en-us/dotnet/ai/iembeddinggenerator), [MSBuild project items and references](https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-items), [official OpenAI .NET SDK](https://github.com/openai/openai-dotnet), [Agent Framework function tools](https://learn.microsoft.com/en-us/agent-framework/agents/tools/function-tools), [ClientRetryPolicy](https://learn.microsoft.com/en-us/dotnet/api/system.clientmodel.primitives.clientretrypolicy), [Gemini retry guidance](https://ai.google.dev/gemini-api/docs/troubleshooting#retry-strategy), and [Gemini OpenAI compatibility](https://ai.google.dev/gemini-api/docs/openai).
+References: [Microsoft.Extensions.AI embeddings](https://learn.microsoft.com/en-us/dotnet/ai/iembeddinggenerator), [MSBuild project items and references](https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-items), [official OpenAI .NET SDK](https://github.com/openai/openai-dotnet), [Agent Framework function tools](https://learn.microsoft.com/en-us/agent-framework/agents/tools/function-tools), and [ClientRetryPolicy](https://learn.microsoft.com/en-us/dotnet/api/system.clientmodel.primitives.clientretrypolicy).

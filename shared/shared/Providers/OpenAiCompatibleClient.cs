@@ -9,7 +9,7 @@ using ChatMessage = Microsoft.Extensions.AI.ChatMessage;
 
 internal static class OpenAiCompatibleClient
 {
-    // Both current providers use the same SDK transport, retries, and Chat Completions format.
+    // Providers share the same SDK transport, retries, and Chat Completions format.
     public static IChatClient CreateClient(
         ProviderSettings providerSettings,
         HttpClient? httpClient,
@@ -51,6 +51,20 @@ internal static class OpenAiCompatibleClient
             new ApiKeyCredential(providerSettings.KeyString),
             openAIClientOptions);
         return embeddingClient.AsIEmbeddingGenerator();
+    }
+
+    // Some APIs reject the explicit zero penalties the Microsoft evaluators supply.
+    public static void OmitDefaultChatPenalties(ChatOptions chatOptions)
+    {
+        if (chatOptions.FrequencyPenalty == 0)
+        {
+            chatOptions.FrequencyPenalty = null;
+        }
+
+        if (chatOptions.PresencePenalty == 0)
+        {
+            chatOptions.PresencePenalty = null;
+        }
     }
 
     // Chat and embeddings have the same transport, retry limit, and network timeout.

@@ -17,31 +17,13 @@ Project numbering starts at 01 in each module. Each module README lists the prer
 ## Prerequisites
 
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
-- An API key from [OpenRouter](https://openrouter.ai/settings/keys) or [Google AI Studio](https://aistudio.google.com/apikey) for Gemini.
-
-## Choose a suitable model
-
-The AI Application Fundamentals projects need a chat model. Structured Output needs JSON Schema support, which lets you define the answer's fields and value types. Function Calling needs tool support so the model can request a C# function. Reliable AI Application uses both capabilities across two runs of one agent. Check each project's README for its settings and required model capabilities.
-
-**OpenRouter:** Browse the [model catalog](https://openrouter.ai/models) and choose a text model. Check its [supported parameters](https://openrouter.ai/docs/guides/overview/models#supported-parameters): `temperature` and `max_tokens`, plus `structured_outputs` for structured output or `tools` and `tool_choice` for function calling. For structured output, also check `structured_outputs` in the model page's Providers section, as [support varies by endpoint](https://openrouter.ai/docs/guides/features/structured-outputs#model-support). Copy the full model ID, including its provider prefix, into `OPENROUTER_MODEL`.
-
-**Gemini:** Browse the [model catalog](https://ai.google.dev/gemini-api/docs/models), open a text model, and check its capabilities for structured output or function calling as needed. Copy the model code into `GEMINI_MODEL`. These projects use Gemini's [OpenAI-compatible API](https://ai.google.dev/gemini-api/docs/openai), so check compatibility with the lesson's settings there.
-
-For semantic search, choose an embedding model, which converts text into numbers for comparison. Use OpenRouter's **Embeddings** category or the [Gemini embeddings guide](https://ai.google.dev/gemini-api/docs/embeddings). Set `OPENROUTER_EMBEDDING_MODEL` or `GEMINI_EMBEDDING_MODEL` separately from the chat model.
+- An API key for lessons that call a model. Text Similarity Evaluation and the MCP server run locally.
 
 ## Quick start
 
 1. Create `shared/shared/.env` from [shared/shared/.env.example](shared/shared/.env.example).
-2. Set `AI_PROVIDER` to `openrouter` or `gemini`, then fill in that provider's values:
-
-   | Provider | API key | Chat model | Embedding model |
-   | --- | --- | --- | --- |
-   | OpenRouter | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL` | `OPENROUTER_EMBEDDING_MODEL` |
-   | Gemini | `GEMINI_API_KEY` | `GEMINI_MODEL` | `GEMINI_EMBEDDING_MODEL` |
-
-   Only the selected provider needs valid values. The AI Application Fundamentals projects, the MCP client, and LLM-as-a-Judge use the chat model. The two benchmark lessons use a second chat model configured with `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL`. Hybrid LLM Evaluation uses a dedicated `OPENROUTER_JUDGE_MODEL` or `GEMINI_JUDGE_MODEL` for calibration and judging. Semantic Search uses the embedding model. RAG and Knowledge-Grounded AI Assistant use both chat and embeddings. The assistant’s chat model needs both tool calling and JSON Schema support. Text Similarity Evaluation and the MCP server run locally without provider settings.
-
-3. From the repository root, run the first project:
+2. Paste one settings block into `.env` and fill in the keys for the model roles your lesson uses. Check the lesson README for required features, such as function tools or JSON Schema. [Shared provider setup](shared/shared/README.md#run)
+3. From the repository root, run the first project.
 
    ```sh
    cd 01-ai-application-fundamentals/01-prompt-engineering/prompt-engineering

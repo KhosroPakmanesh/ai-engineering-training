@@ -10,6 +10,9 @@ public class ProviderConfigurationTests
     [InlineData(
         "gemini",
         "GEMINI")]
+    [InlineData(
+        "groq",
+        "GROQ")]
     public void Calibration_reads_only_the_selected_provider_judge(
         string providerString,
         string prefixString)
@@ -106,6 +109,117 @@ public class ProviderConfigurationTests
                 ModelString = "embedding-model"
             },
             embeddingProviderSettings);
+    }
+
+    // Chat roles share the Groq base URL and key while embeddings use Gemini's connection.
+    [Fact]
+    public void Groq_resolves_chat_and_embedding_roles_from_one_snapshot()
+    {
+        // Arrange
+        ProviderConfiguration providerConfiguration = SettingsReader.ParseSettings(
+            [
+                "AI_PROVIDER=groq",
+                "GROQ_API_KEY=groq-test-key",
+                "GROQ_BASE_URL=https://proxy.example.invalid/openai/v1/",
+                "GROQ_MODEL=qwen/qwen3.8-27b",
+                "GROQ_COMPARISON_MODEL=openai/gpt-oss-20b",
+                "GROQ_JUDGE_MODEL=openai/gpt-oss-120b",
+                "GEMINI_API_KEY=gemini-test-key",
+                "GEMINI_EMBEDDING_MODEL=gemini-embedding-001"
+            ]);
+
+        // Act
+        (ProviderSettings baselineProviderSettings, ProviderSettings candidateProviderSettings) =
+            providerConfiguration.GetComparisonSettings();
+        ProviderSettings judgeProviderSettings = providerConfiguration.GetJudgeSettings();
+        ProviderSettings embeddingProviderSettings = providerConfiguration.GetEmbeddingSettings();
+
+        // Assert
+        Assert.Equal(
+            new ProviderSettings(
+                "Groq",
+                "groq-test-key",
+                "qwen/qwen3.8-27b",
+                new Uri("https://proxy.example.invalid/openai/v1/")),
+            baselineProviderSettings);
+        Assert.Equal(
+            baselineProviderSettings with
+            {
+                ModelString = "openai/gpt-oss-20b"
+            },
+            candidateProviderSettings);
+        Assert.Equal(
+            baselineProviderSettings with
+            {
+                ModelString = "openai/gpt-oss-120b"
+            },
+            judgeProviderSettings);
+        Assert.Equal(
+            new ProviderSettings(
+                "Gemini",
+                "gemini-test-key",
+                "gemini-embedding-001",
+                new Uri("https://generativelanguage.googleapis.com/v1beta/openai/")),
+            embeddingProviderSettings);
+    }
+
+    // The base URL is checked when a Groq chat role needs it. Gemini still serves embeddings.
+    [Theory]
+    [InlineData("/openai/v1")]
+    [InlineData("http://api.groq.com/openai/v1")]
+    public void Invalid_groq_base_url_only_blocks_groq_roles(string baseUrlString)
+    {
+        // Arrange
+        ProviderConfiguration providerConfiguration = SettingsReader.ParseSettings(
+            [
+                "AI_PROVIDER=groq",
+                "GROQ_API_KEY=groq-test-key",
+                "GROQ_MODEL=chat-model",
+                $"GROQ_BASE_URL={baseUrlString}",
+                "GEMINI_API_KEY=gemini-test-key",
+                "GEMINI_EMBEDDING_MODEL=gemini-embedding-001"
+            ]);
+
+        // Act
+        ProviderSettings embeddingProviderSettings = providerConfiguration.GetEmbeddingSettings();
+
+        // Assert
+        Assert.Equal(
+            "Gemini",
+            embeddingProviderSettings.NameString);
+        InvalidOperationException invalidOperationException = Assert.Throws<InvalidOperationException>(
+            providerConfiguration.GetChatSettings);
+        Assert.Contains(
+            "GROQ_BASE_URL",
+            invalidOperationException.Message);
+    }
+
+    // The example Gemini key cannot be sent in an embedding request when Groq is selected.
+    [Fact]
+    public void Groq_embeddings_require_a_gemini_key()
+    {
+        // Arrange
+        ProviderConfiguration providerConfiguration = SettingsReader.ParseSettings(
+            [
+                "AI_PROVIDER=groq",
+                "GROQ_API_KEY=groq-test-key",
+                "GROQ_MODEL=chat-model",
+                "GEMINI_API_KEY=your_gemini_api_key",
+                "GEMINI_EMBEDDING_MODEL=gemini-embedding-001"
+            ]);
+
+        // Act
+        ProviderSettings chatProviderSettings = providerConfiguration.GetChatSettings();
+
+        // Assert
+        Assert.Equal(
+            "Groq",
+            chatProviderSettings.NameString);
+        InvalidOperationException invalidOperationException = Assert.Throws<InvalidOperationException>(
+            providerConfiguration.GetEmbeddingSettings);
+        Assert.Contains(
+            "GEMINI_API_KEY",
+            invalidOperationException.Message);
     }
 
     // A bad candidate should block the benchmark while leaving regular chat runs usable.

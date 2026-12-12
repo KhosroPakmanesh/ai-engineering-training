@@ -14,6 +14,7 @@ public partial class AiClientFactoryTests
 
         public List<Uri> RequestUris { get; } = [];
         public List<string> RequestBodyStrings { get; } = [];
+        public List<string?> AuthorizationHeaderStrings { get; } = [];
         public bool HadCancelableTokenBool
         {
             get; private set;
@@ -25,6 +26,7 @@ public partial class AiClientFactoryTests
         {
             RequestUris.Add(requestHttpRequestMessage.RequestUri!);
             RequestBodyStrings.Add(await requestHttpRequestMessage.Content!.ReadAsStringAsync(cancellationToken));
+            AuthorizationHeaderStrings.Add(requestHttpRequestMessage.Headers.Authorization?.ToString());
             HadCancelableTokenBool = cancellationToken.CanBeCanceled;
             beforeResponseAction?.Invoke();
             cancellationToken.ThrowIfCancellationRequested();

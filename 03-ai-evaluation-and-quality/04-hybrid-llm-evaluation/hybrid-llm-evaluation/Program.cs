@@ -31,12 +31,13 @@ public static class Program
         }
     }
 
-    // Tests use the same flow with a supplied terminal input and HTTP transport.
+    // Tests use the same flow with supplied input, HTTP transport, and pacing clock.
     internal static async Task<EvaluationReport> RunAsync(
         string folderString,
         TextReader confirmationTextReader,
         HttpMessageHandler? httpMessageHandler = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        TimeProvider? pacingTimeProvider = null)
     {
         //------------------------------------------------------------------------//
         //                              PREPARATION                               //
@@ -155,15 +156,25 @@ public static class Program
                 candidateProviderSettings?.ModelString);
         }
 
-        // 5. Space the configured Gemini models' HTTP attempts across both paid stages.
-        RequestPacer? requestPacer = judgeProviderSettings?.NameString == "Gemini"
-            ? new RequestPacer(new Dictionary<string, TimeSpan>(StringComparer.Ordinal)
-            {
-                ["gemini-3.5-flash-lite"] = TimeSpan.FromSeconds(5),
-                ["gemini-3.1-flash-lite"] = TimeSpan.FromSeconds(13),
-                ["gemini-3.8-flash"] = TimeSpan.FromSeconds(13)
-            })
-            : null;
+        // 5. Space HTTP attempts for models that can hit a per-minute quota during this run.
+        RequestPacer? requestPacer = judgeProviderSettings?.NameString switch
+        {
+            "Gemini" => new RequestPacer(
+                new Dictionary<string, TimeSpan>(StringComparer.Ordinal)
+                {
+                    ["gemini-3.5-flash-lite"] = TimeSpan.FromSeconds(5),
+                    ["gemini-3.1-flash-lite"] = TimeSpan.FromSeconds(13),
+                    ["gemini-3.8-flash"] = TimeSpan.FromSeconds(13)
+                },
+                pacingTimeProvider),
+            "Groq" => new RequestPacer(
+                new Dictionary<string, TimeSpan>(StringComparer.Ordinal)
+                {
+                    ["openai/gpt-oss-120b"] = TimeSpan.FromSeconds(16)
+                },
+                pacingTimeProvider),
+            _ => null
+        };
         int answerableCaseCountInt = evaluationCases.Count(evaluationCase =>
             evaluationCase.EvaluationCaseKind != EvaluationCaseKind.MissingInformation);
         var requestBudget = new RequestBudget(

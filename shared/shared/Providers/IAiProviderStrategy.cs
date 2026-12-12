@@ -16,6 +16,14 @@ internal interface IAiProviderStrategy
         get;
     }
 
+    string EmbeddingProviderNameString => NameString;
+
+    // Providers with a configurable base URL can resolve it from the settings snapshot.
+    Uri GetEndpoint(IReadOnlyDictionary<string, string> settingStringsDictionary)
+    {
+        return EndpointUri;
+    }
+
     IChatClient CreateClient(
         ProviderSettings providerSettings,
         HttpClient? httpClient);

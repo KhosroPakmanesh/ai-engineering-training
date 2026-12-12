@@ -35,12 +35,7 @@ Groundedness receives the résumé excerpt and parsed answer. Relevance receives
 
 ## Run
 
-Install the .NET 10 SDK. Copy the [shared settings template](../../../shared/shared/.env.example) to `shared/shared/.env` and follow the [shared provider setup](../../../shared/shared/README.md#run). The selected provider needs its API key and a dedicated judge model ID. A live benchmark also needs a baseline and a different candidate model ID.
-
-| Provider | Judge | Baseline | Candidate |
-| --- | --- | --- | --- |
-| OpenRouter | `OPENROUTER_JUDGE_MODEL` | `OPENROUTER_MODEL` | `OPENROUTER_COMPARISON_MODEL` |
-| Gemini | `GEMINI_JUDGE_MODEL` | `GEMINI_MODEL` | `GEMINI_COMPARISON_MODEL` |
+Install the .NET 10 SDK. Configure the API key and a dedicated judge model in `shared/shared/.env`. A live benchmark also needs a baseline and a different candidate model. [Settings template](../../../shared/shared/.env.example) · [Shared provider setup](../../../shared/shared/README.md#run)
 
 Choose generation models that accept Chat Completions, a JSON Schema response format, temperature 0.2, and a 768-token output limit through the selected provider. The judge must follow the two native rating prompts and accept an 800-token output limit. The models share the provider and credentials. [AiClientFactory.cs](../../../shared/shared/AiClientFactory.cs) supplies the clients.
 
@@ -61,7 +56,7 @@ In Visual Studio, select **hybrid-llm-evaluation** as the startup project. Build
 
 Each model call has a 120-second deadline that includes retry waits. The shared policy allows two HTTP retries for temporary responses. The report counts model calls separately from SDK transport attempts, including retries. Failures for individual answers or criteria leave later observations available. An empty or cut-short generation is rejected and its captured text stays visible.
 
-This lesson spaces Gemini HTTP attempts by model ID, including retries. The first attempt for each model can start immediately. `Program.cs` sets a five-second minimum gap for `gemini-3.5-flash-lite` and a thirteen-second gap for `gemini-3.1-flash-lite` and `gemini-3.8-flash`. Pacing waits count toward the request deadline and reported latency. With a thirteen-second gap, 16 calibration calls take at least three minutes and 15 seconds. Check your project’s current Gemini quota before running. On a tier with 20 daily requests for the judge, the 16 calibration calls leave four for live judging, which can use up to 16 more. Pacing helps with per-minute limits within one run. Other runs can still use the same project quota.
+For models that have pacing rules, Program.cs applies a minimum gap between HTTP attempts, including retries. The first attempt can start immediately. Pacing waits count toward the request deadline and reported latency. [Model-specific pacing and quotas](../../../shared/shared/README.md#hybrid-llm-evaluation-pacing)
 
 ## Understand the results
 

@@ -4,7 +4,9 @@ using Microsoft.Extensions.AI;
 
 internal sealed class GeminiProvider : IAiProviderStrategy
 {
-    public string NameString => "Gemini";
+    internal const string ProviderNameString = "Gemini";
+
+    public string NameString => ProviderNameString;
     public string SettingsPrefixString => "GEMINI";
     public Uri EndpointUri { get; } = new("https://generativelanguage.googleapis.com/v1beta/openai/");
 
@@ -17,18 +19,7 @@ internal sealed class GeminiProvider : IAiProviderStrategy
             providerSettings,
             httpClient);
         return iChatClient.AsBuilder()
-            .ConfigureOptions(chatOptions =>
-            {
-                if (chatOptions.FrequencyPenalty == 0)
-                {
-                    chatOptions.FrequencyPenalty = null;
-                }
-
-                if (chatOptions.PresencePenalty == 0)
-                {
-                    chatOptions.PresencePenalty = null;
-                }
-            })
+            .ConfigureOptions(OpenAiCompatibleClient.OmitDefaultChatPenalties)
             .Build();
     }
 

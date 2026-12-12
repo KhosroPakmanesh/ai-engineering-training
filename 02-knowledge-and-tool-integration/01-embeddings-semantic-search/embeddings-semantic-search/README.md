@@ -57,7 +57,7 @@ ProjectEmbedder.RequestAsync calls `IEmbeddingGenerator<string, Embedding<float>
 
 AiClientFactory.cs returns a disposable generator using the selected provider. Its shared implementation creates the SDK client internally and uses Microsoft's standard `AsIEmbeddingGenerator` adapter. Before that adapter reads a response, Providers/EmbeddingResponseOrderPolicy.cs checks that the original indexes cover every returned vector exactly once and orders them by input position. This prevents a provider's response order from pairing a vector with the wrong project. The lesson uses only Microsoft.Extensions.AI types and needs no separate response parser.
 
-Gemini can omit the numeric zero for the first embedding index. Its internal provider adapter restores that default only when one index is omitted and all positive indexes are present exactly once. This runs before the common index checks and ordering. Ambiguous omissions and invalid indexes still fail validation. This wire-format handling stays in shared code, so the lesson has no provider branch.
+Shared provider adapters handle response conventions before checking and ordering the indexes. Ambiguous omissions and invalid indexes fail validation. [Shared execution flow](../../../shared/shared/README.md#execution-flow)
 
 VectorNormalizer.cs gives each accepted vector length one. SemanticSearch.cs then computes cosine similarity with a dot product: multiply corresponding numbers and add them. It scores every row, so this is exact search rather than approximate nearest-neighbor search. Small rounding differences are expected with floating-point numbers. Both methods break equal-score ties by document ID using ordinal order and return at most top-k results, including zero keyword scores.
 
@@ -71,17 +71,7 @@ The alternative creates `project-vectors.sqlite` alongside the original `project
 
 ## Run
 
-Install the .NET 10 SDK. All projects use `shared/shared/.env`. If it is missing, create it from [shared/shared/.env.example](../../../shared/shared/.env.example). Choose `AI_PROVIDER=openrouter` or `AI_PROVIDER=gemini`, configure that provider's API key, and add its separate embedding model:
-
-```text
-# For AI_PROVIDER=openrouter
-OPENROUTER_EMBEDDING_MODEL=openai/text-embedding-3-small
-
-# For AI_PROVIDER=gemini
-GEMINI_EMBEDDING_MODEL=gemini-embedding-001
-```
-
-Only the selected provider's embedding model and key are required here. Keep `OPENROUTER_MODEL` and `GEMINI_MODEL` for the existing chat lessons. Available models and account access can change; choose an embedding model your provider supports. Rebuild after editing the shared settings.
+Install the .NET 10 SDK. This lesson needs the embedding model and its API key in `shared/shared/.env`. Rebuild after editing the settings. [Settings template](../../../shared/shared/.env.example) · [Shared provider setup](../../../shared/shared/README.md#run)
 
 From this project folder, run:
 
@@ -101,7 +91,7 @@ You can also select `embeddings-semantic-search` as the startup project in Visua
 
 Each successful run makes **two embedding model calls**: one batch for all 12 descriptions, then one for the query. The complete index is rebuilt on every run to keep the flow and call count predictable. Normally this sends two HTTP requests and at most **six HTTP attempts**. Each call has one 120-second deadline covering attempts and retry waits. The [shared retry policy](../../../shared/shared/Providers/AiRetryPolicy.cs) permits two retries for temporary HTTP failures. The lesson adds no retries and never switches providers automatically.
 
-Requests send fictional project text and the query to OpenRouter and its upstream provider, or directly to Google's Gemini API, and may charge your account. Keyword ranking, vector normalization, SQLite storage, and cosine ranking run locally. The application has no command-line flags or simulated mode. Tests use fake vectors or replace HTTP without contacting remote services. No Docker, Qdrant, Python, local model, or GPU is needed.
+Requests send fictional project text and the query to the configured embedding service and may charge your account. Keyword ranking, vector normalization, SQLite storage, and cosine ranking run locally. The application has no command-line flags or simulated mode. Tests use fake vectors or replace HTTP without contacting remote services. No Docker, Qdrant, Python, local model, or GPU is needed.
 
 The application prints native SDK exceptions for rejected credentials, unavailable models, quota limits, and server failures. Local checks report malformed or incompatible responses. HTTP 400 can mean unsupported model features or request format; 401 concerns credentials, 402 payment, 404 an unavailable model, and 429 quota or request limits. Fix the reported settings or account problem and rebuild. A failed document response stops before the query request. A query failure can leave the new document index saved, but no search result is accepted.
 
@@ -119,7 +109,7 @@ Before the results, `Why use embeddings?` explains how `containerized APIs` can 
 
 Cosine similarity ranges from -1 to 1: larger scores mean more similar vector directions. Keyword scores count distinct matching query words. P06 matches all four words of the default query and receives a keyword score of 4. Neither score is a probability, and their numeric scales differ. Compare which projects appear and their order, then read the full descriptions to judge relevance.
 
-For example, one run with Gemini returned P04, P06, P01, P02, and P09 in the semantic top five. Keyword search returned P06, P03, P10, P01, and P02. P06 ranked highly under both methods despite describing proofreading. This illustrates why similarity alone does not prove someone performed the requested work. Other models or model updates can produce different rankings and scores.
+In one example run, the semantic top five were P04, P06, P01, P02, and P09. Keyword search returned P06, P03, P10, P01, and P02. P06 ranked highly under both methods despite describing proofreading. This illustrates why similarity alone does not prove someone performed the requested work. Other models or model updates can produce different rankings and scores.
 
 The manual and vector-store versions can return the same ranking and scores rounded to four decimal places while their full-precision scores differ slightly. For a controlled comparison, give both search methods the same project and query vectors. Separate application runs each make their own embedding requests. Equal scores at the top-k boundary can still select different projects because the connector selects candidates before the C# ID sort.
 
@@ -163,7 +153,6 @@ embeddings-semantic-search.csproj                .NET 10 application, SQLite con
 ../../../shared/shared/AiClientFactory.cs          Common chat client and embedding generator construction
 ../../../shared/shared/ConsoleOutput.cs            Shared headings and terminal colour handling
 ../../../shared/shared/Providers/EmbeddingResponseOrderPolicy.cs  Raw index checks and input ordering
-../../../shared/shared/Providers/GeminiProvider.cs  Gemini omitted-zero index compatibility
 ../../../shared/shared/Providers/AiRetryPolicy.cs   Internal bounded HTTP retries
 ../../../shared/shared/.env.example                Shared settings template
 ```
@@ -187,7 +176,7 @@ The xUnit test files mirror their production counterparts. [Test packages](../em
 | [SemanticSearchTests.cs](../embeddings-semantic-search.tests/SemanticSearchTests.cs) | Known cosine order, top-k, a fake-vector keyword comparison, and local SQLite connector filtering and cosine-distance conversion. |
 | [LexicalSearchTests.cs](../embeddings-semantic-search.tests/LexicalSearchTests.cs) | Case, punctuation, repeated words, stable ties, and text-only matching. |
 
-[TestData/EmbeddingTestData.cs](../embeddings-semantic-search.tests/TestData/EmbeddingTestData.cs) reads fresh copied inputs and supplies local HTTP responses. Shared factory and configuration checks stay in [shared.tests](../../../shared/shared.tests/shared.tests.csproj), including Gemini's omitted-zero behavior. [EmbeddingResponseOrderPolicyTests.cs](../../../shared/shared.tests/Providers/EmbeddingResponseOrderPolicyTests.cs) checks out-of-order response mapping, metadata preservation, and rejection of duplicate, missing, negative, and out-of-range indexes through Microsoft's real adapter. Database tests use unique temporary paths and clean up even after failures.
+[TestData/EmbeddingTestData.cs](../embeddings-semantic-search.tests/TestData/EmbeddingTestData.cs) reads fresh copied inputs and supplies local HTTP responses. Shared factory and configuration tests cover provider-specific response conventions. [EmbeddingResponseOrderPolicyTests.cs](../../../shared/shared.tests/Providers/EmbeddingResponseOrderPolicyTests.cs) checks out-of-order response mapping, metadata preservation, and rejection of duplicate, missing, negative, and out-of-range indexes through Microsoft's real adapter. Database tests use unique temporary paths and clean up even after failures. [Shared tests](../../../shared/shared.tests/shared.tests.csproj)
 
 [TestData/EmbeddingResponseHandler.cs](../embeddings-semantic-search.tests/TestData/EmbeddingResponseHandler.cs) owns the HTTP test transport separately from the input and response preparation in EmbeddingTestData.cs.
 
@@ -207,4 +196,4 @@ dotnet test 02-knowledge-and-tool-integration/01-embeddings-semantic-search/embe
 
 The complete project suite makes **two real embedding calls**, normally two HTTP requests and at most six HTTP attempts. Its single integration case follows the application's required loading, validation, preparation, requests, normalization, storage, and ranking sequence. It prepares the entire comparison before its first request. Provider failures or rejected output fail the test. These commands work in Windows PowerShell and macOS/Linux shells; Visual Studio Test Explorer can run the same tests.
 
-References: [Microsoft.Extensions.AI embeddings](https://learn.microsoft.com/en-us/dotnet/ai/iembeddinggenerator), [official OpenAI .NET SDK](https://github.com/openai/openai-dotnet), [OpenRouter embeddings](https://openrouter.ai/docs/api/api-reference/embeddings/create-embeddings), [Gemini OpenAI compatibility](https://ai.google.dev/gemini-api/docs/openai#embeddings), [Microsoft.Data.Sqlite](https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/), and [SQLite vector-store connector](https://learn.microsoft.com/en-us/semantic-kernel/concepts/vector-store-connectors/out-of-the-box-connectors/sqlite-connector).
+References: [Microsoft.Extensions.AI embeddings](https://learn.microsoft.com/en-us/dotnet/ai/iembeddinggenerator), [official OpenAI .NET SDK](https://github.com/openai/openai-dotnet), [Microsoft.Data.Sqlite](https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/), and [SQLite vector-store connector](https://learn.microsoft.com/en-us/semantic-kernel/concepts/vector-store-connectors/out-of-the-box-connectors/sqlite-connector).

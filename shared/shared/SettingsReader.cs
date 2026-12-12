@@ -81,9 +81,12 @@ public static class SettingsReader
             settingStringsDictionary.GetValueOrDefault(
                 "AI_PROVIDER",
                 "openrouter"));
+        IAiProviderStrategy embeddingIAiProviderStrategy =
+            aiClientFactory.SelectProvider(selectedIAiProviderStrategy.EmbeddingProviderNameString);
 
         return new ProviderConfiguration(
             selectedIAiProviderStrategy,
+            embeddingIAiProviderStrategy,
             settingStringsDictionary);
     }
 }

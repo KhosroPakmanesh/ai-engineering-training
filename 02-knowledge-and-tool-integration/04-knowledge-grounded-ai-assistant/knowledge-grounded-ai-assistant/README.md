@@ -44,7 +44,7 @@ The answer run receives the admitted notes and checked profile values as JSON da
 
 ## Run
 
-Install the .NET 10 SDK. Create `shared/shared/.env` from the [settings template](../../../shared/shared/.env.example) if needed. Configure the selected provider’s embedding and chat models. The chat model must support function calling and JSON Schema responses. Rebuild after changing settings. [Shared setup](../../../shared/shared/README.md#run) · [Provider connections](../../../shared/shared/AiClientFactory.cs)
+Install the .NET 10 SDK. Configure the chat and embedding models and their keys in `shared/shared/.env`. The chat model must support function calling and JSON Schema responses in separate requests. Rebuild after changing settings. [Settings template](../../../shared/shared/.env.example) · [Shared provider setup](../../../shared/shared/README.md#run) · [Provider connections](../../../shared/shared/AiClientFactory.cs)
 
 From this application folder, run:
 

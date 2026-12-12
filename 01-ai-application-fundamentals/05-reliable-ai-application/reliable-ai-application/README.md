@@ -46,7 +46,7 @@ The app checks the original JSON against [profile.schema.json](profile.schema.js
 
 ## Run
 
-Install the .NET 10 SDK. Create `shared/shared/.env` from the [settings template](../../../shared/shared/.env.example) if needed. Choose OpenRouter or Gemini and configure the selected provider and chat model. Rebuild after changing settings. [Shared setup](../../../shared/shared/README.md#run)
+Install the .NET 10 SDK. Configure the chat key and model in `shared/shared/.env` and rebuild after changing settings. [Settings template](../../../shared/shared/.env.example) · [Shared provider setup](../../../shared/shared/README.md#run)
 
 Run from this application folder:
 
@@ -115,4 +115,4 @@ dotnet test 01-ai-application-fundamentals/05-reliable-ai-application/reliable-a
 
 The 43 deterministic cases make **zero real model requests**. The workflow tests replace the HTTP transport and exercise the real agent, tool, and acceptance stages. Use Visual Studio's Test Explorer to run the same cases.
 
-References · [Microsoft Agent Framework function tools](https://learn.microsoft.com/en-us/agent-framework/agents/tools/function-tools), [Microsoft Agent Framework structured output](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs), and [Gemini OpenAI compatibility](https://ai.google.dev/gemini-api/docs/openai).
+References · [Microsoft Agent Framework function tools](https://learn.microsoft.com/en-us/agent-framework/agents/tools/function-tools) and [Microsoft Agent Framework structured output](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).

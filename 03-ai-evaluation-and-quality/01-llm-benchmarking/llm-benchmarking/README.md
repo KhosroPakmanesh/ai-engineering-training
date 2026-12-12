@@ -33,7 +33,7 @@ BenchmarkRequest.cs uses `ChatClientAgent`, `ChatOptions`, `RunAsync`, and `Agen
 
 ## Run
 
-Install the .NET 10 SDK. Create `shared/shared/.env` from the [shared template](../../../shared/shared/.env.example) and configure the selected provider. The existing `OPENROUTER_MODEL` or `GEMINI_MODEL` is the baseline. Set `OPENROUTER_COMPARISON_MODEL` or `GEMINI_COMPARISON_MODEL` to a different model from the same provider. See the [shared setup instructions](../../../shared/shared/README.md#run).
+Install the .NET 10 SDK. Configure the chat key, primary chat model, and comparison model in `shared/shared/.env`. The primary model is the baseline. Choose a different model from the same provider as the candidate. [Settings template](../../../shared/shared/.env.example) · [Shared provider setup](../../../shared/shared/README.md#run)
 
 From this project folder, run:
 
@@ -43,7 +43,7 @@ dotnet run
 
 In Visual Studio, select **llm-benchmarking** as the startup project. Builds copy the fixture and shared settings beside the executable. Edit the source files and rebuild to try changes. Review the model names and type `RUN` to send the fictional resumes and questions to the selected model API.
 
-The default is **10 model calls** for five cases, normally 10 HTTP requests and up to **30 HTTP attempts** with retries. Choosing all twenty cases in Program.cs gives 40 model calls and at most 120 HTTP attempts. Both models use temperature 0.2 and an output limit of 768 tokens. Each call has a 120-second deadline that includes retry waits. Choose two models that accept those settings. OpenRouter can route models to different upstream deployments, so the benchmark describes the configured models as served. The seed is unset, so repeated runs can vary. Cost is reported as N/A.
+The default is **10 model calls** for five cases, normally 10 HTTP requests and up to **30 HTTP attempts** with retries. Choosing all twenty cases in Program.cs gives 40 model calls and at most 120 HTTP attempts. Both models use temperature 0.2 and an output limit of 768 tokens. Each call has a 120-second deadline that includes retry waits. Choose two models that accept those settings. Benchmark results describe the models as served by the configured provider. The seed is unset, so repeated runs can vary. Cost is reported as N/A.
 
 ## Understand the results
 

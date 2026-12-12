@@ -12,7 +12,8 @@ public sealed class AiClientFactory
         List<IAiProviderStrategy> registeredIAiProviderStrategies =
         [
             new OpenRouterProvider(),
-            new GeminiProvider()
+            new GeminiProvider(),
+            new GroqProvider()
         ];
         _iAiProviderStrategiesDictionary = new(StringComparer.OrdinalIgnoreCase);
         foreach (IAiProviderStrategy iAiProviderStrategy in registeredIAiProviderStrategies)

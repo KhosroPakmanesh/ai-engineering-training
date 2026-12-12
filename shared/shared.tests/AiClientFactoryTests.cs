@@ -19,19 +19,28 @@ public partial class AiClientFactoryTests
     [InlineData(
         "openrouter",
         "OpenRouter",
-        "https://openrouter.ai/api/v1")]
+        "https://openrouter.ai/api/v1",
+        "vendor/model")]
     [InlineData(
         "gemini",
         "Gemini",
-        "https://generativelanguage.googleapis.com/v1beta/openai/")]
+        "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "gemini-model")]
     [InlineData(
         "GEMINI",
         "Gemini",
-        "https://generativelanguage.googleapis.com/v1beta/openai/")]
+        "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "gemini-model")]
+    [InlineData(
+        "GrOq",
+        "Groq",
+        "https://api.groq.com/openai/v1",
+        "qwen/qwen3.8-27b")]
     public async Task Selected_provider_controls_the_endpoint_without_changing_the_request(
         string providerString,
         string nameString,
-        string endpointString)
+        string endpointString,
+        string modelString)
     {
         // Arrange
         ProviderSettings providerSettings = SettingsReader.ParseSettings(
@@ -40,7 +49,9 @@ public partial class AiClientFactoryTests
             "OPENROUTER_API_KEY=openrouter-key",
             "OPENROUTER_MODEL=vendor/model",
             "GEMINI_API_KEY=gemini-key",
-            "GEMINI_MODEL=gemini-model"
+            "GEMINI_MODEL=gemini-model",
+            "GROQ_API_KEY=groq-key",
+            "GROQ_MODEL=qwen/qwen3.8-27b"
         ]).GetChatSettings();
         using var responseHandler = new ResponseHandler();
         using var httpClient = new HttpClient(responseHandler);
@@ -73,8 +84,11 @@ public partial class AiClientFactoryTests
         using JsonDocument jsonDocument = JsonDocument.Parse(Assert.Single(responseHandler.RequestBodyStrings));
         JsonElement bodyJsonElement = jsonDocument.RootElement;
         Assert.Equal(
-            nameString == "Gemini" ? "gemini-model" : "vendor/model",
+            modelString,
             bodyJsonElement.GetProperty("model").GetString());
+        Assert.Equal(
+            $"Bearer {nameString.ToLowerInvariant()}-key",
+            Assert.Single(responseHandler.AuthorizationHeaderStrings));
         Assert.Equal(
             0.2f,
             bodyJsonElement.GetProperty("temperature").GetSingle());
@@ -99,10 +113,14 @@ public partial class AiClientFactoryTests
             agentResponse.Usage?.TotalTokenCount);
     }
 
-    // Keep default zero penalties off Gemini's wire format while preserving the original options.
+    // Omit unsupported zero penalties where needed while preserving the original options.
     [Theory]
     [InlineData(
         "Gemini",
+        0f,
+        false)]
+    [InlineData(
+        "Groq",
         0f,
         false)]
     [InlineData(
@@ -113,7 +131,7 @@ public partial class AiClientFactoryTests
         "Gemini",
         0.25f,
         true)]
-    public async Task Only_gemini_omits_default_chat_penalties(
+    public async Task Provider_controls_whether_default_chat_penalties_are_sent(
         string providerString,
         float penaltyFloat,
         bool includesPenaltiesBool)
@@ -171,6 +189,9 @@ public partial class AiClientFactoryTests
         true)]
     [InlineData(
         "Gemini",
+        false)]
+    [InlineData(
+        "Groq",
         false)]
     public async Task Structured_requests_preserve_the_schema_and_do_not_mutate_lesson_options(
         string providerString,
@@ -347,6 +368,9 @@ public partial class AiClientFactoryTests
         Assert.Contains(
             "gemini",
             errorInvalidOperationException.Message);
+        Assert.Contains(
+            "groq",
+            errorInvalidOperationException.Message);
         Assert.Empty(responseHandler.RequestBodyStrings);
     }
 
@@ -354,6 +378,7 @@ public partial class AiClientFactoryTests
     [Theory]
     [InlineData("OpenRouter")]
     [InlineData("Gemini")]
+    [InlineData("Groq")]
     public async Task Native_tool_loop_preserves_declarations_results_and_thought_signatures(string providerString)
     {
         // Arrange
@@ -556,7 +581,7 @@ public partial class AiClientFactoryTests
             responseHandler.RequestBodyStrings.Count);
     }
 
-    // Both strategies must send Microsoft embedding requests through their selected endpoints.
+    // Groq mode uses Gemini's credential and endpoint for the same Microsoft embedding call.
     [Theory]
     [InlineData(
         "openrouter",
@@ -564,6 +589,10 @@ public partial class AiClientFactoryTests
         "https://openrouter.ai/api/v1/embeddings")]
     [InlineData(
         "gemini",
+        "GEMINI",
+        "https://generativelanguage.googleapis.com/v1beta/openai/embeddings")]
+    [InlineData(
+        "groq",
         "GEMINI",
         "https://generativelanguage.googleapis.com/v1beta/openai/embeddings")]
     public async Task Embedding_requests_use_selected_provider_model_and_native_usage(
@@ -601,6 +630,9 @@ public partial class AiClientFactoryTests
         Assert.Equal(
             new Uri(endpointString),
             Assert.Single(responseHandler.RequestUris));
+        Assert.Equal(
+            "Bearer test-key",
+            Assert.Single(responseHandler.AuthorizationHeaderStrings));
         using JsonDocument jsonDocument = JsonDocument.Parse(Assert.Single(responseHandler.RequestBodyStrings));
         Assert.Equal(
             "embedding-model",

@@ -66,7 +66,7 @@ ResumeWriter.cs accepts a version label consisting of `v` and 1–20 ASCII digit
 
 ## Run
 
-Install the .NET 10 SDK. Create the repository's single `shared/shared/.env` from [shared/shared/.env.example](../../../shared/shared/.env.example). Select OpenRouter or Gemini and fill in that provider's key and chat model using the [shared setup instructions](../../../shared/shared/README.md#run). Rebuild after changing settings. [AiClientFactory.cs](../../../shared/shared/AiClientFactory.cs) owns provider connections and the common retry policy. The server needs no AI key and does not read this settings file.
+Install the .NET 10 SDK. Configure the chat key and model in `shared/shared/.env` and rebuild after changing settings. Only the client uses these settings. [Settings template](../../../shared/shared/.env.example) · [Shared provider setup](../../../shared/shared/README.md#run) · [Provider connections](../../../shared/shared/AiClientFactory.cs)
 
 From the repository root, the same commands work in Windows PowerShell and macOS/Linux shells:
 
@@ -95,7 +95,7 @@ No application arguments follow the DLL. Writes default to disabled when the ser
 
 A successful run has **one agent run with exactly two model calls and one agent-selected MCP execution**. Before that, there are two direct MCP calls: `get_profile` and `list_skills`. An approved save adds one direct `save_resume` call. Discovery and protocol initialization are not model calls. Each model call permits at most two HTTP retries, so success normally uses two HTTP requests and permits at most **six HTTP attempts**. Early errors may stop after zero, one, or two model calls. The single conversation deadline is 120 seconds. Local preparation and an approved save each have their own bounded local-operation deadline; human thinking time is outside those deadlines.
 
-ResumeAssistant.cs declares temperature 0.1 and a 2,048-token output limit per turn. Choose a chat model supporting function tools and those settings. The question, discovered tool descriptions and schemas, profile ID, and returned fictional skills are sent to OpenRouter and its upstream provider, or Google's Gemini API through its OpenAI-compatible endpoint. These calls may charge your account. The saved Markdown is built locally from source facts and is not sent to the model by the save stage.
+ResumeAssistant.cs declares temperature 0.1 and a 2,048-token output limit per turn. Choose a chat model supporting function tools and those settings. The configured chat provider receives the question, discovered tool descriptions and schemas, profile ID, and returned fictional skills. These calls may charge your account. The saved Markdown is built locally from source facts and is not sent to the model by the save stage.
 
 The client uses ModelContextProtocol.Core and the shared AI library. The server uses ModelContextProtocol and Microsoft.Extensions.Hosting. Both applications and the shared library target `net10.0`. No Docker, Python, local model, embedding service, or GPU is required. [Client packages](mcp-client.csproj) · [Server packages](../mcp-server/mcp-server.csproj) · [Shared AI packages](../../../shared/shared/shared.csproj)
 

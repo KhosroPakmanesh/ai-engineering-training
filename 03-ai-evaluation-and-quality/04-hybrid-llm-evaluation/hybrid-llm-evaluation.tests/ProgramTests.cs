@@ -154,6 +154,59 @@ public sealed class ProgramTests
             evaluationReport.ReleaseDecision.ReleaseOutcome);
     }
 
+    // Check that selecting Groq applies the pacing interval before each HTTP attempt.
+    [Fact]
+    public async Task Groq_judge_starts_calibration_attempts_sixteen_seconds_apart()
+    {
+        // Arrange
+        using var temporaryRunFolder = new TemporaryRunFolder();
+        await File.WriteAllTextAsync(
+            Path.Combine(
+                temporaryRunFolder.FolderString,
+                ".env"),
+            """
+            AI_PROVIDER=groq
+            GROQ_API_KEY=fixture-private-key
+            GROQ_JUDGE_MODEL=openai/gpt-oss-120b
+            """);
+        using var confirmationStringReader = new StringReader("CALIBRATE\nRUN\n");
+        using var cancellationTokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var manualTimeProvider = new ManualTimeProvider();
+        List<long> attemptTimestampLongs = [];
+        using var hybridHttpMessageHandler = new HybridHttpMessageHandler((
+            indexInt,
+            bodyString) =>
+        {
+            attemptTimestampLongs.Add(manualTimeProvider.GetTimestamp());
+            return RespondToFullRun(
+                indexInt,
+                bodyString);
+        });
+
+        // Act
+        Task<EvaluationReport> evaluationReportTask = Program.RunAsync(
+            temporaryRunFolder.FolderString,
+            confirmationStringReader,
+            hybridHttpMessageHandler,
+            cancellationTokenSource.Token,
+            manualTimeProvider);
+        for (int waitIndexInt = 0; waitIndexInt < 15; waitIndexInt++)
+        {
+            (_, Action advanceAction) = await manualTimeProvider.ReadDelayAsync(cancellationTokenSource.Token);
+            advanceAction();
+        }
+
+        await evaluationReportTask;
+
+        // Assert
+        Assert.Equal(
+            Enumerable.Range(
+                    0,
+                    16)
+                .Select(indexInt => TimeSpan.FromSeconds(indexInt * 16).Ticks),
+            attemptTimestampLongs);
+    }
+
     // Declining after seeing the request plan costs zero calls.
     [Fact]
     public async Task Declined_confirmation_sends_no_http_requests()
