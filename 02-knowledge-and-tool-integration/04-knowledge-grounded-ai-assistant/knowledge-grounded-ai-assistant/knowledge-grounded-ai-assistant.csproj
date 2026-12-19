@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="JsonSchema.Net" Version="9.7.1" />
+    <PackageReference Include="JsonSchema.Net" Version="9.7.3" />
     <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
     <ProjectReference Include="../../../shared/shared/shared.csproj" />
     <ProjectReference Include="../../02-rag-vector-databases/rag-vector-databases/rag-vector-databases.csproj" />
